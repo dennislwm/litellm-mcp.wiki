@@ -1,0 +1,76 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/dennislee/Documents/GitHub/ibm-litellm-mcp/**)",
+      "Read(//Users/dennislee/.local/share/virtualenvs/ibm-litellm-mcp-*/**)",
+      "Edit(**)",
+      "Edit(.claude/loop-state.json)",
+      "Edit(.claude/loop-inbox.md)",
+      "Edit(.claude/agents/**)",
+      "Edit(//Users/dennislee/Documents/GitHub/ibm-litellm-mcp/**)",
+      "Bash(make test*)",
+      "Bash(make lint*)",
+      "Bash(make check-pins*)",
+      "Bash(make setup*)",
+      "Bash(make install*)",
+      "Bash(make status*)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git rm *)",
+      "Bash(git checkout *)",
+      "Bash(git rev-parse *)",
+      "Bash(git merge-base *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki status *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki log *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki diff *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki add *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki commit *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki rm *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki checkout *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki rev-parse *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp status *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp log *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp diff *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp add *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp commit *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp rm *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp checkout *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp rev-parse *)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp merge-base *)",
+      "Bash(ls *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(wc *)",
+      "Bash(gh api *)",
+      "Bash(gh search *)",
+      "WebFetch(domain:docs.litellm.ai)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki push*)",
+      "Bash(git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp push*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // empty' | grep -qE '(^|/)(loop\\.md|agents/.*\\.md|CLAUDE\\.md)$' && echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"This edit touched a loop-governing .md file (loop.md/agents/*.md/CLAUDE.md) -- if ponytail review and the wire-back check are not yet done for this change, do them now.\"}}' 2>/dev/null; true"
+          },
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *loop.md|*agents/*.md|*CLAUDE.md) exit 0;; *.md) echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"This edit touched a non-loop-governing .md file -- if not yet done: run ponytail, then tighten prose within existing sections only (cut fluff, no preamble), then run simple-english if installed -- do not reorder, remove, or add sections.\"}}';; esac"
+          }
+        ]
+      }
+    ]
+  }
+}

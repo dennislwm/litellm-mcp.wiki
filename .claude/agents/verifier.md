@@ -1,5 +1,6 @@
 ---
 name: verifier
+description: Grades a decision record (GATE A) or an implementation diff (GATE C) against ponytail, this wiki's ADR/scaffold rules, and the referenced ADR methodology. Never implements or fixes -- verdict only.
 model: sonnet
 effort: medium
 tools: Read, Grep, Glob, Bash, WebFetch

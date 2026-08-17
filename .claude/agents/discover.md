@@ -1,5 +1,6 @@
 ---
 name: discover
+description: Researches one decision candidate (or NOTHING) per loop tick from LiteLLM docs, the MCP SDK, and awslabs/mcp, plus secondary defects. Never implements or fixes.
 model: sonnet
 effort: medium
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch

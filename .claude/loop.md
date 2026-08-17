@@ -45,6 +45,15 @@ local folder name and the remote repo name differ).
 This wiki: `/Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki`
 (public: `dennislwm/litellm-mcp.wiki`).
 
+**This project's purpose extends beyond the MCP server itself.** The
+server is the vehicle, but the written application (`Rubric.md`,
+`EvidenceLog.md`, `WrittenApplication.md`) documents how generative/
+agentic AI -- this loop's agents, skills, and gates -- was used to
+deliver it. GATE A/GATE C's engineering verdicts, including caught AI
+errors (fabricated citations, misattributions) and loop STOPs, are
+primary evidence for the written application's risk/ethics criterion,
+not just engineering byproduct.
+
 ## Setup
 
 Idempotent working-branch bootstrap, run at the start of every tick.
@@ -82,6 +91,12 @@ the drift and STOP the tick before dispatch. Do not auto-merge.
 Setup runs. If the recurring wake job described in Cadence below is not
 present, create it now -- do not wait for a tick to notice it's missing,
 and do not skip this because a tick ran recently.
+
+**Any STOP in this Setup section (git precondition failure, drift check,
+a missing cron job needing self-heal) dispatches Writer + GATE D + GATE E
+(see below) with the stop reason, same as a closed GATE A/C cycle.** The
+outer loop's own interruptions are evidence, not just infrastructure
+trivia -- see Context/Scope above.
 
 ## Each iteration -- 0. BEFORE dispatch
 
@@ -201,6 +216,12 @@ PRINT the record's title and verdict always. Reject -> status
 `Rejected`, append findings verbatim under `## Gate A Findings`, keep it
 registered, STOP. Revise -> revise once. Pass -> proceed.
 
+Whichever way this cycle closes -- Pass, explicit Reject, or the revise
+cap exhausted without either (the record stays `Proposed`, unresolved) --
+dispatch Writer + GATE D + GATE E (see below) with the full verdict
+trail. This runs alongside, not instead of, proceeding to GATE B on
+Pass.
+
 ## 4. GATE B (human)
 
 PRINT the record's title, considered options, and trade-off, one
@@ -254,6 +275,13 @@ Reject -> leave ADR `Approved`, STOP, surface findings. Revise -> fix
 once. Pass -> flip ADR to `Accepted`, update `Decisions.md` (create
 `Decisions.md` now if it doesn't exist -- first-use trigger).
 
+On Reject or Revise: append findings verbatim under a `## Gate C
+Findings` heading in the REQ's Notes (mirroring GATE A's ADR append) --
+`writer` needs a durable source to cite once this tick's context is gone.
+
+Either way this cycle closes (Pass or Reject): dispatch Writer + GATE D
++ GATE E (see below) with the full verdict trail.
+
 No `Implementation.md` Invariants section yet -- skip that check (same
 reasoning as GATE A).
 
@@ -281,6 +309,42 @@ red green, run GATE C.
 Every non-closing exit marks `blocked: <reason>` in the REQ's Notes
 (`blocked: is a decision, not a defect -- <approaches named>` or
 `blocked: cannot fix -- <reason>`) so dispatch never re-selects it.
+
+## Writer + GATE D + GATE E (auto, on any closed GATE A/GATE C cycle or loop STOP)
+
+Dispatch `writer` (`.claude/agents/writer.md`) with the closed cycle's
+record (ADR or REQ) or the STOP reason, and its full verdict trail.
+Writer returns one drafted entry -- it does not write any file.
+
+Dispatch `.claude/agents/verifier.md` in GATE D mode on that entry.
+Reject -> drop the entry, no revise. Revise -> one shot; a second Revise
+escalates straight to GATE E instead of looping. Pass -> proceed to
+GATE E.
+
+GATE E (human): print the entry in full. Accept -> append it to
+`EvidenceLog.md` (create the file now if it doesn't exist -- first-use
+trigger). Revise -> back to writer once with the human's stated feedback.
+Reject -> drop it, do not append.
+
+None of this blocks the tick's own dispatch rung -- Writer/GATE D/GATE E
+run alongside, not instead of, the tick's normal Implement/GATE C flow.
+
+## Editor + GATE F (auto after GATE C Pass; also manually invocable)
+
+Dispatch `.claude/agents/editor.md` after a GATE C Pass, with
+`EvidenceLog.md` and `Rubric.md` as input. Also invocable manually at any
+time (e.g. to fold in a `delivery-approach` entry from a GATE A cycle
+that hasn't reached GATE C yet, or before an actual submission). Editor
+follows its own ladder (incremental patch vs. full rewrite, ponytail pass
+on its own draft, rubric self-check) and returns the assembled text -- it
+never writes `WrittenApplication.md` itself.
+
+GATE F (human, no automated pre-check -- every underlying claim already
+passed GATE D/E, so a second automated grounding pass is redundant):
+print editor's output, which rung it took, and its rubric self-check.
+Accept -> write `WrittenApplication.md`. Revise -> back to editor once
+with the human's stated feedback. Reject -> discard this run's output;
+existing `WrittenApplication.md`, if any, stays untouched.
 
 ## State
 

@@ -32,14 +32,14 @@ wrapper talks to.
   "Proxy-only hooks" elsewhere on the same page (see next driver), which
   is evidence the non-hook callback path is not itself proxy-gated, but
   this is an inference from the page's structure, not a direct statement.
-- https://docs.litellm.ai/docs/observability/custom_callback -- "certain
-  hooks only function with the LiteLLM Proxy: `async_post_call_success_hook`,
-  `async_pre_call_hook`" -- some guardrail/gateway behaviors are
-  proxy-only, so in-process embedding does not give full guardrail
-  coverage.
-- https://docs.litellm.ai/docs/proxy/user_keys -- "LiteLLM Proxy is
-  OpenAI-Compatible, and works with any project that calls OpenAI. Just
-  change the `base_url`, `api_key` and `model`."
+- https://docs.litellm.ai/docs/observability/custom_callback -- "Proxy-only
+  hooks (only work with LiteLLM Proxy):" followed by a list including
+  `async_post_call_success_hook` and `async_pre_call_hook` -- some
+  guardrail/gateway behaviors are proxy-only, so in-process embedding does
+  not give full guardrail coverage.
+- https://docs.litellm.ai/docs/proxy/user_keys -- "These are selected
+  examples. LiteLLM Proxy is OpenAI-Compatible, it works with any project
+  that calls OpenAI. Just change the `base_url`, `api_key` and `model`."
 - https://docs.litellm.ai/docs/providers/litellm_proxy#send-all-sdk-requests-to-litellm-proxy
   -- setting `litellm.use_litellm_proxy = True` (or the
   `USE_LITELLM_PROXY` env var, or a per-request `use_litellm_proxy=True`
@@ -128,7 +128,15 @@ drivers again: Driver 3's quote still didn't match verbatim after the
 attempted fix, and Driver 2's quoted string turned out to be a paraphrase
 dressed as a verbatim quote, not previously flagged.
 
-**Disposition:** Four GATE A rounds total, each one independently
+**Round 5 (Pass, human-directed):** Driver 3 re-cited with the full actual
+sentence ("These are selected examples. LiteLLM Proxy is
+OpenAI-Compatible, it works with any project that calls OpenAI...").
+Driver 2 re-cited against the actual page heading ("Proxy-only hooks
+(only work with LiteLLM Proxy):" followed by the hook list, not a
+fabricated single sentence). GATE A independently re-verified all five
+Decision Drivers from scratch this round, not only the two that were
+fixed -- no new problems found.
+
+**Disposition:** Five GATE A rounds total, each one independently
 re-fetching every cited source page rather than trusting the prior
-round's citations -- and each one still found something. Status remains
-`Proposed`. Not yet advanced to GATE B.
+round's citations. Round 5 passed. Status advances to GATE B.

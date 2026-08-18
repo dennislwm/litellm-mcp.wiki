@@ -117,12 +117,40 @@ Decision Drivers and Considered Options across rounds).
   or Reject. Status remains `Proposed`, held at GATE A, not advanced to
   GATE B.
 
+**Expected tradeoffs per option (ADR-01 `## Consequences`, as drafted
+going into this GATE A cycle):**
+
+- **Option 1 -- embed `litellm` in-process:** No separate LiteLLM Proxy
+  deployment required for the user to run this MCP server. However, per
+  the cited docs, some hooks (`async_post_call_success_hook`,
+  `async_pre_call_hook`) only function with the LiteLLM Proxy --
+  guardrail coverage would be partial unless/until those specific tools
+  fall back to Option 2 for that subset. Sidesteps the
+  master-key-vs-virtual-key auth question for the in-process pieces, but
+  does not fully dissolve it.
+- **Option 2 -- HTTP client to a separately-running LiteLLM Proxy:** Full
+  access to every proxy-exposed admin/guardrail feature via its
+  documented REST surface. Requires the user to already have a LiteLLM
+  Proxy instance deployed and reachable. Per a corrected Decision Driver,
+  this does not necessarily require a new HTTP client dependency -- the
+  `litellm` SDK itself can call the proxy, so the dependency delta versus
+  Option 1 may be smaller than "embed vs. add a new package" suggests;
+  confirming the exact `Pipfile` delta is implementation work the ADR
+  does not settle without picking an option first. Makes the auth
+  question (master key vs. virtual key) immediately load-bearing, since
+  every call needs a credential.
+- **Both options:** leave the master-key-vs-virtual-key and
+  MCP-client-auth questions open; the ADR does not resolve either of
+  them.
+
 **Correction made:** ADR-01's `## Gate A Findings` section was extended
 from 2 documented rounds to 4. No change to `status: Proposed` or
 Decision Outcome.
 
 **Source refs:** `decisions/adr-01-user-wants-mcp-tools-to-reach-litellm-gateway-state.md`
-(`## Gate A Findings`, all four rounds and Disposition line).
+(`## Gate A Findings`, all four rounds and Disposition line; `##
+Consequences`, both option paragraphs and the closing "Either option..."
+line).
 
 **Rubric area supported:** Area 5 (risk/ethics -- source-fabrication risk
 caught and corrected across four independent verification rounds). Also

@@ -339,6 +339,12 @@ follows its own ladder (incremental patch vs. full rewrite, ponytail pass
 on its own draft, rubric self-check) and returns the assembled text -- it
 never writes `WrittenApplication.md` itself.
 
+Before presenting to GATE F, the tick lints editor's draft with the
+installed `simple-english` plugin (`ste_lint.py --type descriptive` on
+the assembled text). Violations found -> one bounded pass back to
+editor, mechanics-only, same cap as GATE D. Clean, or after that one
+pass -> present to GATE F as normal.
+
 GATE F (human, no automated pre-check -- every underlying claim already
 passed GATE D/E, so a second automated grounding pass is redundant):
 print editor's output, which rung it took, and its rubric self-check.

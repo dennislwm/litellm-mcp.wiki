@@ -42,6 +42,10 @@ Dispatched once per closed cycle or STOP:
 - Correction made, if any
 - Source refs (ADR#, REQ#, diff, commit)
 - Which of `Rubric.md`'s five evaluation areas this entry supports
+- For GATE-A-triggered entries: the originating ADR's `## Consequences`
+  section (the pre-hoc expected tradeoffs per option), not only the
+  verdict trail -- this is the source `editor` draws the introduction's
+  "expected benefit/cost and risk/reward" framing from.
 
 ## Grounding
 

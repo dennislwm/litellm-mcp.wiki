@@ -15,6 +15,17 @@ Background: [Model Context Protocol Python SDK](https://github.com/dennislwm/pla
 
 Sibling repo this wiki depends on: [litellm-mcp](https://github.com/dennislwm/litellm-mcp) (the pipeline code).
 
+Reference LiteLLM-MCP projects on GitHub (surveyed 2026-08-18 for ADR-02):
+[wklee610/litellm-mcp](https://github.com/wklee610/litellm-mcp) (auto-generates
+one tool per proxy endpoint, FastMCP, master-key only),
+[TETRA-2023/litellm-mcp](https://github.com/TETRA-2023/litellm-mcp) (~118
+tools, most comprehensive, supports master or virtual key), and
+[awslabs/mcp aws-api-mcp-server](https://github.com/awslabs/mcp/tree/main/src/aws-api-mcp-server)
+(one generic pass-through tool, `call_aws`, wraps the entire AWS CLI --
+the architecture precedent ADR-02 adopted for `call_litellm`). Every
+LiteLLM project surveyed exposes capabilities as tools only, never
+`@mcp.resource()`.
+
 [litellm-blip]: https://github.com/dennislwm/playradar/wiki/Litellm
 [mcp-sdk-blip]: https://github.com/dennislwm/playradar/wiki/PythonSdkMcp
 

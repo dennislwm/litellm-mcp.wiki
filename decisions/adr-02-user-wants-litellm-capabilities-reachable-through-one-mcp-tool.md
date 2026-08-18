@@ -174,7 +174,20 @@ passed. Status advances to GATE B.
 
 GATE C round 1 (Revise) on REQ-002's implementation (`call_litellm`)
 found a blocking `make lint` E501 on both new function signatures'
-shared parameter line. Round 2 (Pass) confirmed the mechanics-only fix
-(line-wrapping) and re-verified `make test`/`make check-pins` clean. See
-`Requirements.md`'s REQ-002 row and `litellm-mcp@loop-work` commits
-`b04489b`, `fb8f78a`. Status advances to Accepted.
+shared parameter line. The same round's non-blocking notes: Duplication
+-- `_get_spend_logs` and `_call_litellm` independently build the
+identical Bearer-header/timeout/raise_for_status/`.json()` shape;
+`_get_spend_logs` could become `_call_litellm("GET", "/spend/logs",
+params={...})`, out of REQ-002's scope but worth a follow-up. README --
+no update needed (README.md names no tool by name). Coverage: complete
+(ADR-02's rejected Options 1/2 do not appear in `server.py`;
+`/guardrails/list` is reachable and tested through `call_litellm`).
+Simplicity: 2-3 (new public interface, but ADR-02's Considered Options
+already record and weigh the credible alternatives). Idempotency: N/A
+(synchronous HTTP passthrough, no persistent state written).
+
+Round 2 (Pass) confirmed the mechanics-only fix (line-wrapping),
+re-verified `make test`/`make check-pins` clean, and confirmed all
+round-1 non-blocking notes unchanged. See `Requirements.md`'s REQ-002
+row and `litellm-mcp@loop-work` commits `b04489b`, `fb8f78a`. Status
+advances to Accepted.

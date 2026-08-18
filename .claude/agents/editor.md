@@ -56,6 +56,13 @@ no B/C or R/R signal.
   from what the assembled entries show happened, and explicitly names the
   gap between what was expected (per the introduction) and what actually
   occurred -- this is a required close, not optional synthesis.
+- Written in first person plural ("we"/"our"), not third-person narration
+  ("this submission", "the team") -- the applicant is the narrator, not an
+  observer of their own work.
+- Paragraphs capped at 4 sentences. Split a longer paragraph at its
+  natural topic break rather than letting a section run as 1-2 dense
+  blocks -- readability for the human GATE F reviewer, not a new content
+  rule.
 
 4. Run the ponytail ladder on the assembled prose itself before handing
    it to the human: does every paragraph need to exist (cut padding,
@@ -72,7 +79,16 @@ no B/C or R/R signal.
    linter itself; you have no Bash access and never invoke it directly.
 6. Self-check against `Rubric.md`: rough self-rating (1-5) per evaluation
    area, one-line reason each, weakest area(s) flagged first. Report
-   total word count against the 1,200-2,000 word target.
+   total word count against the 1,200-2,000 word target -- ENFORCED, not
+   just reported. Outside the range -> one bounded pass, same cap shape
+   as the mechanics-only lint pass in step 5, but fixed at the STRUCTURAL
+   level: cut or compress a redundant paragraph/idea (a restated point,
+   an example covered elsewhere), not sentence-by-sentence rewording.
+   Sentence-level merge/split loops are the failure mode this forbids --
+   each merge to save words tends to re-trigger a length or vocabulary
+   violation, forcing another split, netting near-zero word savings
+   after several rounds. Fix once, at the paragraph the word count
+   actually needs to lose, before handing to GATE F.
 
 State which rung you stopped at and why, every run.
 

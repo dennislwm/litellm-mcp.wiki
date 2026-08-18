@@ -356,8 +356,9 @@ Dispatch `.claude/agents/editor.md` after a GATE C Pass, with
 time (e.g. to fold in a `delivery-approach` entry from a GATE A cycle
 that hasn't reached GATE C yet, or before an actual submission). Editor
 follows its own ladder (incremental patch vs. full rewrite, ponytail pass
-on its own draft, rubric self-check) and returns the assembled text -- it
-never writes `WrittenApplication.md` itself.
+on its own draft, rubric self-check, first-person voice, paragraph cap,
+enforced word-count target) and returns the assembled text -- it never
+writes `WrittenApplication.md` itself.
 
 Before presenting to GATE F, the tick lints editor's draft with the
 installed `simple-english` plugin (`ste_lint.py --type descriptive` on

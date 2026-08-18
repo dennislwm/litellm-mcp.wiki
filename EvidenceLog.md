@@ -396,3 +396,117 @@ it produced).
 (`## Gate A Findings`, `## Decision Outcome`, `## Considered Options`,
 `## Consequences`); `Requirements.md` REQ-002 row; `Decisions.md` adr-02
 index row.
+
+---
+
+## GATE A + GATE B -- delivery-approach -- ADR-03 (User wants an MCP capability for finding LiteLLM config.yaml and Admin UI settings, backed by source code when docs don't cover a field)
+
+**Trigger:** GATE A cycle closed Pass, followed by GATE B closing Accept
+on the same record -- per this wiki's revised rule that Writer/GATE
+D/GATE E wait for GATE B to actually close before dispatching. This
+entry covers both gates for one closed cycle.
+
+**Agents involved:** discover subagent (produced the original
+candidate); GATE A verifier (source-grounding checker); ADR
+author/editor (drafted Context, Decision Drivers, Considered Options,
+Consequences); human operator (separately directed research into
+GitHub Issues for real config divergence, which surfaced the mechanism
+Option 3's third stage adds); human decider (GATE B Accept, 2026-08-18).
+
+**Grounding gap, stated honestly:** unlike ADR-01 and ADR-02,
+`decisions/adr-03-user-wants-config-docs-backed-by-source-fallback.md`
+carries no `## Gate A Findings` section recording a round-by-round
+verdict trail. The only evidence this entry can cite for GATE A is that
+the record reached `status: Approved` in its own frontmatter and that
+its Decision Outcome section states "GATE B Accept, human-decided
+2026-08-18" -- both consistent with GATE A having passed clean with no
+Revise cycle to append. This entry does not assert a specific round
+count because the ADR file itself does not record one.
+
+**Discover's original coverage -- what was present, what was added
+mid-cycle:** The ADR's Considered Options section lists three options:
+(1) mirror `aws-documentation-mcp-server`'s docs-only shape with no
+code fallback, (2) a narrow source-only lookup against
+`ConfigGeneralSettings`/`proxy_setting_endpoints.py`, (3) the
+three-stage docs-first/source-fallback/GitHub-Issues-annex design GATE
+B chose. Per the ADR's Decision Outcome section (verbatim): "Option 3's
+third stage (GitHub Issues annex) was added human-directed, after GATE
+B's own comparison surfaced a real gap: neither docs nor source lookup
+catches a field that is correctly documented and typed while still not
+working at runtime." Discover's original candidate for Option 3 was two
+stages (docs search/read, source-code fallback) -- the GitHub Issues
+annex was not part of discover's own proposal; it arrived via
+operator-directed research turning up `BerriAI/litellm#8919`, `#12855`,
+`#15239`.
+
+**GATE A verdict:** Pass -- confirmed only by the ADR's `Approved`
+status and Decision Outcome text; no in-file Revise history exists to
+cite.
+
+**GATE B outcome (verbatim):** "**Chosen: Option 3 (three-stage: docs
+search/read, source-code fallback, GitHub Issues annex).** GATE B
+Accept, human-decided 2026-08-18." Discover's stated rationale: Option
+1 "has no fallback when docs.litellm.ai is silent or stale (the
+brief's hard requirement)"; Option 2 "can't yet cover all four
+config.yaml sub-trees (`litellm_settings`/`router_settings` have no
+single canonical class identified)"; "Option 3 is the only one of the
+three that satisfies the requirement as scoped."
+
+**Pre-hoc expected tradeoffs per option (ADR-03 `## Consequences`, as
+drafted going into GATE B):**
+
+- **Option 1 (docs-only):** "Reuses a real search backend (Algolia)
+  instead of scraping... Fails the brief's hard requirement: a field
+  absent or stale on the docs site returns nothing, with no fallback to
+  ground truth."
+- **Option 2 (source-only):** "Ground-truth accuracy guaranteed... Gap:
+  `litellm_settings` and `router_settings` are not centralized in one
+  file the way `general_settings` is... a source-only tool needs
+  per-sub-tree source targets, not one, and misses doc prose explaining
+  *why*/*when* to use a setting."
+- **Option 3 (chosen):** "Satisfies the brief's fallback requirement
+  directly; gets doc prose/context when available and current, ground
+  truth when not, and a best-effort pointer to known runtime divergence
+  the first two stages structurally cannot detect... The Issues annex
+  is best-effort and non-blocking by design... it must never gate or
+  delay the primary docs/source answer, only supplement it."
+- **All options:** "No JSON Schema exists to validate `config.yaml`
+  mechanically -- any option's 'valid values' answer is read from
+  prose/docstrings, not machine-checked."
+- **Standing auth question, evidence surfaced but not resolved:** "this
+  capability reads static doc/source content, not the LiteLLM Proxy's
+  live API -- it likely needs no LiteLLM API key at all... Flagged as
+  evidence toward the standing auth question, not a resolution."
+
+**Downstream consequence:** `Requirements.md` REQ-004 filed as a direct
+result -- docs search/read first, source-code fallback second, GitHub
+Issues annex third, status `Open`, with the unresolved
+`litellm_settings`/`router_settings` scoping gap carried forward in
+Notes.
+
+**Process/tooling-reliability note:** during this ADR's GATE A review,
+a `WebFetch` to `docs.github.com` executed (the Decision Drivers cite
+`https://docs.github.com/en/rest/search#search-issues-and-pull-requests`
+as the GitHub Search API reference) without matching this wiki's
+`.claude/settings.json` allow-list, which lists only `docs.litellm.ai`,
+`github.com`, and `raw.githubusercontent.com` as permitted `WebFetch`
+domains. Same category as this log's existing loop-signal entries: a
+permission-scope gap the loop's own tooling surfaced.
+
+**Correction made:** none to the ADR's content -- GATE A passed clean
+with no recorded Revise cycle. The one gap surfaced was process/tooling
+(the `docs.github.com` permission mismatch above), not a content
+correction to the record itself.
+
+**Rubric area supported:** Area 1 (deliverable/work product -- the ADR
+and the REQ-004 it produced). Also Area 5 (risk/ethics -- the
+GitHub-issues-sourced runtime-divergence gap the annex addresses, and
+the discover-coverage gap disclosed rather than absorbed) and Area 4
+(use of methods/best practices -- citing real, currently-open upstream
+issues rather than a hypothetical failure mode).
+
+**Source refs:** `decisions/adr-03-user-wants-config-docs-backed-by-source-fallback.md`
+(`## Context and Problem Statement`, `## Decision Drivers`, `##
+Considered Options`, `## Decision Outcome`, `## Consequences`);
+`Requirements.md` REQ-004 row; `Decisions.md` adr-03 index row;
+`.claude/settings.json` (`permissions.allow` WebFetch domain list).

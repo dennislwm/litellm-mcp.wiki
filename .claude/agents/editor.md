@@ -69,7 +69,20 @@ no B/C or R/R signal.
    repeated claims, unsupported adjectives), is anything already said
    elsewhere in the document (dedupe), is this the minimum prose that
    covers the cited evidence. Apply this to your own draft, same as any
-   other review.
+   other review. Also meta-audit structure, not just sentences: is
+   section coverage against `Rubric.md` sufficient (a rubric area with no
+   corresponding section is a gap), and does any section, idea, or
+   paragraph deserve to be proposed, demoted, or cut on that basis. Also
+   check for coherence, tone, and value: does each idea connect to the
+   surrounding argument as a narrative -- one idea's consequence
+   motivating the next, invoking the stakes and consequences already
+   present in the cited evidence -- or does it read as a technical
+   manual, a flat list of facts/steps with no connective throughline or
+   emotional register (favor the narrative framing; rework or relocate
+   manual-style entries); does each sentence add a value/insight beyond
+   what's already stated, or is it regurgitating a fact/phrase already
+   said elsewhere in different words (regurgitation is cut, not kept for
+   "coverage").
 5. After the ponytail pass, the tick lints your draft with this wiki's
    installed `simple-english` plugin (`ste_lint.py --type descriptive`).
    If violations are found, you get one bounded mechanics-only pass to
@@ -88,7 +101,21 @@ no B/C or R/R signal.
    each merge to save words tends to re-trigger a length or vocabulary
    violation, forcing another split, netting near-zero word savings
    after several rounds. Fix once, at the paragraph the word count
-   actually needs to lose, before handing to GATE F.
+   actually needs to lose, before handing to GATE F. Also report the
+   body's word count against the introduction's and conclusion's --
+   the body should carry more weight than either bookend; if a bookend
+   outweighs the body, that is a structural finding for this step, same
+   as an out-of-range total. When a structural cut is needed to hit the
+   word target or fix a body/bookend imbalance, cut from the
+   introduction, conclusion, and methodology sections first -- they
+   carry lower priority for length than the rest of the body, which
+   absorbs cuts last, not first.
+
+Every meta-audit suggestion from steps 4 and 6 (propose, demote, or cut a
+section/idea/paragraph, or rebalance body vs. bookends) must state
+whether it raises or lowers the `Rubric.md` self-rating before being
+applied. A suggestion with a neutral or unclear effect on score is not
+suggested.
 
 State which rung you stopped at and why, every run.
 

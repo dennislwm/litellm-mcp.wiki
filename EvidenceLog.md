@@ -245,3 +245,154 @@ README-structure check GATE C applied).
 - `EvidenceLog.md` standing entry `## GATE A -- delivery-approach --
   ADR-01 (User wants MCP tools to reach LiteLLM gateway state)` (line 74)
   for Rounds 1-4 detail
+
+---
+
+## GATE A + GATE B -- delivery-approach -- ADR-02 (User wants LiteLLM capabilities reachable through one MCP tool)
+
+**Trigger:** GATE A cycle closed Pass, followed by GATE B closing Accept
+on the same record -- first entry drafted under this wiki's revised rule
+that Writer/GATE D/GATE E wait for GATE B to actually close before
+dispatching, rather than running in parallel with GATE B. This entry
+covers both gates for one closed cycle, per that revised sequencing.
+
+**Agents involved:** discover subagent (produced the original
+candidate); GATE A verifier (source-grounding checker, re-verified all
+five Decision Drivers from scratch each round rather than inheriting
+round-1 trust); ADR author/editor (drafted and revised Context, Decision
+Drivers, Considered Options across rounds); human operator (separately
+requested research into other LiteLLM MCP GitHub projects and AWS's
+`aws-api-mcp-server`, which surfaced the mechanism GATE B ultimately
+chose); human decider (GATE B Accept, 2026-08-18).
+
+**Discover's original coverage -- a gap, not a footnote:** discover's
+original candidate for this ADR contained only two options -- expose
+`GET /guardrails/list` as an MCP **tool** (`get_guardrails`) or as an MCP
+**resource** (`guardrails://list`) -- framed as a tool-vs-resource
+primitive choice inherited from REQ-001's precedent. It never considered
+a generic pass-through-tool mechanism at all. GATE A passed this
+2-option record in round 2 (per `## Gate A Findings`, round 2 covers
+only rewording two overstated evidence claims about the Enterprise-gating
+status of `/guardrails/list` -- it says nothing about a third option or
+an AWS precedent). Option 3, the generic `call_litellm` pass-through
+tool modeled on `aws-api-mcp-server`'s `call_aws`, was added mid-cycle
+only because the human operator separately asked for research into other
+LiteLLM MCP projects on GitHub and AWS's CLI-wrapping MCP server.
+Discover itself never surfaced this mechanism, in either its original
+run or otherwise -- it took an operator-directed research request outside
+discover's own pass to bring in the option GATE B ultimately Accepted.
+The eventual 3-option ADR should not read as if all three were on the
+table from the start of the cycle; two were, the third arrived because
+the human asked a question discover hadn't.
+
+**Full verdict trail (source: `## Gate A Findings`):**
+
+- **Round 1 -- Revise.** The Context section and one Decision Driver
+  overstated the evidence -- claimed `/guardrails/list` was "confirmed
+  OSS-available (not Enterprise-gated)" and that the
+  `guardrail_endpoints.py` citation "resolves the ambiguity above at the
+  source," when the actual evidence supported only a narrower claim: two
+  independent fetches of `docs.litellm.ai/docs/proxy/guardrails/quick_start`
+  confirmed this exact workflow sits under a heading badged "Expose to
+  your users (Enterprise)", and whether the router is gated at mount
+  time (outside the handler itself) was never checked. Same failure
+  class as ADR-01's history: a claim stated more confidently than the
+  cited evidence supports.
+- **Round 2 -- Pass.** Both overstated claims rewritten to the verified,
+  narrower form: no per-route license check exists in the handler or
+  elsewhere in that file's route list, but the docs page still badges
+  this workflow Enterprise, and router-mount-time gating remains
+  unverified. All five Decision Drivers re-verified fresh (not inherited
+  trust from round 1) -- the python-sdk README example,
+  `tools.mdx`/`resources.mdx` spec quotes, the guardrails quick-start
+  Enterprise badge, and the `guardrail_endpoints.py` handler code all
+  confirmed accurate on independent re-fetch. No new problems found;
+  format/ponytail/methodology clean. (At this point the record still
+  carried only discover's original 2 options -- Option 3 and its
+  supporting AWS Decision Driver are absent from both rounds' findings
+  text.)
+- **Disposition:** Two GATE A rounds, revise-once budget used. Round 2
+  passed. Status advances to GATE B.
+
+**GATE B outcome (source: `## Decision Outcome`, verbatim):** "**Chosen:
+Option 3 (generic pass-through tool, `call_litellm`).** GATE B Accept,
+human-decided 2026-08-18. Title retitled from its original
+instance-level framing ('which guardrails LiteLLM enforces') to
+class-level scope, per this ADR's own Consequences flag and GATE A's
+note that the title must match Option 3's actual scope before this
+record advances further -- this ADR now decides the tool architecture
+for every current and future read-only LiteLLM endpoint, not guardrails
+specifically. `/guardrails/list` is the first endpoint reached through
+`call_litellm`, not a dedicated tool." The retitle to "User wants
+LiteLLM capabilities reachable through one MCP tool" happened as part of
+this same GATE B decision, per this text, not as a separate step -- and
+reflects Option 3's broader scope, which discover's original
+instance-level (guardrails-specific) 2-option framing would never have
+required.
+
+**Pre-hoc expected tradeoffs per option (ADR-02 `## Consequences`, as
+drafted going into GATE B):**
+
+- **Option 1 (tool, `get_guardrails`):** "Zero new pattern to invent --
+  same file (`app/server.py`), same auth helpers, same test style as
+  REQ-001... Per the spec text above, tools imply the *model* actively
+  decides to invoke -- arguably the wrong primitive for static
+  configuration data, and it sets every future read-only LiteLLM
+  endpoint (models list, key info, etc.) on the same 'default to tool'
+  path without ever revisiting the choice."
+- **Option 2 (resource, `guardrails://list`):** "Matches the spec's own
+  'application-driven' framing for reference data the *host* loads, not
+  the model. `@mcp.resource()` has zero precedent in this codebase...
+  this would need a URI-scheme convention decided from scratch...
+  Whether MCP client/host resource-browsing UX is as mature as
+  tool-calling UX was not researched this tick -- flagging as unverified
+  rather than asserting either way."
+- **Option 3 (generic pass-through tool, chosen -- the option missing
+  from discover's original candidate):** "Retires the 'one ADR per
+  endpoint' precedent this ADR is the first instance of -- every current
+  and future read-only LiteLLM capability (guardrails, spend, keys,
+  routing) becomes reachable through one tool, with no per-endpoint
+  tool-vs-resource decision needed. Matches a real, deployed precedent
+  (`aws-api-mcp-server`'s `call_aws`). Con: loses per-endpoint typed
+  parameters/return shapes that Options 1 and 2 both give for free...
+  Also a bigger scope than this ADR's own title... implies -- adopting
+  it here would mean this ADR is actually deciding the *architecture*
+  for every future endpoint, not just this one, which is a bigger
+  decision than the title frames."
+- **Standing auth question, evidence surfaced but not resolved:**
+  "`/guardrails/list`'s own auth dependency is `Depends(user_api_key_auth)`
+  with no check for specific authorization scopes or user roles..."
+
+**Downstream consequence:** `Requirements.md` REQ-002 filed as a direct
+result -- generic `call_litellm` tool, status `Open` at filing time.
+
+**Loop-mechanism note:** this is the first cycle drafted under the
+revised dispatch rule where Writer/GATE D/GATE E hold until GATE B's
+actual answer is known, rather than starting on GATE A's Pass alone --
+relevant here because GATE A's Pass (Round 2) was not the final word on
+scope: GATE B's Accept is what fixed the option and the ADR's title. It
+is also the first entry drafted under the writer instruction to name a
+discover coverage gap explicitly rather than presenting the eventual
+full option set as if it were there from the start.
+
+**Correction made:** ADR-02 retitled from "which guardrails LiteLLM
+enforces" to "User wants LiteLLM capabilities reachable through one MCP
+tool" as part of GATE B's Accept decision; `status:` frontmatter set to
+`Approved` (later `Accepted` at GATE C, see next entry). Separately, and
+not itself a gate correction: discover's own candidate-generation step
+for this ADR undercovered the option space -- the two-option
+tool-vs-resource framing it produced omitted the generic pass-through
+mechanism entirely, and that gap was closed by an operator-directed
+research request, not by discover revisiting its own work.
+
+**Rubric area supported:** Area 5 (risk/ethics -- an overstated
+AI-drafted claim caught by GATE A, and a discover-coverage gap caught
+and disclosed rather than silently absorbed). Also Area 4 (use of
+methods/best practices -- GATE A's from-scratch re-verification each
+round) and Area 1 (deliverable/work product -- the ADR and the REQ-002
+it produced).
+
+**Source refs:** `decisions/adr-02-user-wants-litellm-capabilities-reachable-through-one-mcp-tool.md`
+(`## Gate A Findings`, `## Decision Outcome`, `## Considered Options`,
+`## Consequences`); `Requirements.md` REQ-002 row; `Decisions.md` adr-02
+index row.

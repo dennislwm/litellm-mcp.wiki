@@ -71,9 +71,8 @@ word. State it plainly with the one-line reason (Reject/Revise) or
 Grade the diff against:
 
 - Ponytail.
-- `make test`, `make lint`, `make check-pins` (run from
-  `/Users/dennislee/Documents/GitHub/ibm-litellm-mcp` via absolute-path
-  Bash, never `cd`) -- all must pass.
+- `make test`, `make lint`, `make check-pins` (run from `../litellm-mcp`
+  via relative-path Bash, never `cd`) -- all must pass.
 - This wiki's own `check scaffold` audit table from `CLAUDE.md`: layout
   (`app/`, `tests/`, `Pipfile`, `.gitignore`, `README.md`, `Makefile`,
   `make.sh` still present; no undue domain dirs), root Python files (none

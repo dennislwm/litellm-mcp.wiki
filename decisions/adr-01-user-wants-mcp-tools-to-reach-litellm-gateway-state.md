@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-17
 deciders: dennislwm
 ---
@@ -10,7 +10,7 @@ deciders: dennislwm
 
 This project exposes LiteLLM's own gateway capabilities (cost tracking,
 guardrails, load balancing) as MCP tools. The sibling code repo
-(`ibm-litellm-mcp`) is still a bare scaffold -- its `Pipfile` has an empty
+(`litellm-mcp`) is still a bare scaffold -- its `Pipfile` has an empty
 `[packages]` section, so no dependency choice has been made yet. LiteLLM
 offers two structurally different ways for a wrapping application to
 reach gateway state (cost data, guardrail hooks, routing), and this
@@ -62,7 +62,15 @@ wrapper talks to.
 
 ## Decision Outcome
 
-Pending GATE B (human decision). Not yet chosen.
+**Chosen: Option 2 (call a separately-running LiteLLM Proxy server's
+REST/OpenAPI admin endpoints over HTTP).** GATE B Accept, human-decided
+2026-08-18. Rationale: this project's MCP tools are meant to communicate
+solely with LiteLLM's own gateway state (cost tracking, guardrails,
+routing/admin), not to reach LLM providers (e.g. AWS Bedrock) directly --
+Option 1's in-process embedding would call providers directly, which is
+outside this project's scope per the Context and Problem Statement above.
+Option 2 also gives full access to every proxy-exposed feature, including
+the proxy-only guardrail hooks Option 1 cannot reach.
 
 ## Consequences
 

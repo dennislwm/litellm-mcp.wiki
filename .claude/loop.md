@@ -6,13 +6,13 @@ ONE command per Bash call. No `cd`, `&&`, `||`, `;`, pipe, `$(...)`, or
 `2>/dev/null` -- any of these makes the call prompt however ordinary the
 programs inside it are, and `2>/dev/null` additionally hides the error
 that explains the failure. Crossing into the sibling repo changes
-nothing: use `git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp
-<verb>` and absolute paths, never `cd`. NEVER edit with `sed -i` -- use
+nothing: use `git -C ../litellm-mcp <verb>` and paths relative to this
+wiki's own working directory, never `cd`. NEVER edit with `sed -i` -- use
 the Edit tool; a blind in-place regex rewrites every match with no diff.
 Name the dependency-source path literally rather than deriving it with
 command substitution. The single test invocation is `make test` (run
-from `/Users/dennislee/Documents/GitHub/ibm-litellm-mcp`, via
-`git -C`-style absolute-path Bash, never `cd`); lint is `make lint`;
+from `../litellm-mcp`, via `git -C`-style relative-path Bash, never
+`cd`); lint is `make lint`;
 pin check is `make check-pins`.
 
 ## Context / Scope
@@ -39,11 +39,9 @@ future decision record -- it is not this loop's job to decide it on any
 single tick, only to keep surfacing evidence until a human settles it
 through the normal GATE A/GATE B flow.
 
-Sibling code repo: `/Users/dennislee/Documents/GitHub/ibm-litellm-mcp`
-(public GitHub repo: `dennislwm/litellm-mcp`, no `ibm-` prefix -- the
-local folder name and the remote repo name differ).
-This wiki: `/Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki`
-(public: `dennislwm/litellm-mcp.wiki`).
+Sibling code repo: `../litellm-mcp`, relative to this wiki's own
+directory (public GitHub repo: `dennislwm/litellm-mcp`).
+This wiki: `.` (public: `dennislwm/litellm-mcp.wiki`).
 
 **This project's purpose extends beyond the MCP server itself.** The
 server is the vehicle, but the written application (`Rubric.md`,
@@ -59,28 +57,25 @@ not just engineering byproduct.
 Idempotent working-branch bootstrap, run at the start of every tick.
 
 **Git precondition, checked first, every tick.** Run
-`git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp rev-parse HEAD`.
-If this fails (repo not yet git-initialized), PRINT "ibm-litellm-mcp is
+`git -C ../litellm-mcp rev-parse HEAD`.
+If this fails (repo not yet git-initialized), PRINT "litellm-mcp is
 not yet a git repository -- human action required (git init, initial
 commit, remote, branch protection on the default branch) before this
 loop can run" and STOP the tick. Do not run `git init` yourself -- this
 is an identity/infra decision for a human, the same reason `create
 scaffold` never runs `git init` either. Same check for the wiki
-(`git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp.wiki
-rev-parse HEAD`); if it fails, STOP with the same message naming the
-wiki repo.
+(`git -C . rev-parse HEAD`); if it fails, STOP with the same message
+naming the wiki repo.
 
 Once both repos pass the precondition: branch the CODE repo only (create
 `loop-work` off its default branch if it doesn't already exist locally --
-`git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp checkout -b
-loop-work` the first time, `git -C
-/Users/dennislee/Documents/GitHub/ibm-litellm-mcp checkout loop-work`
-thereafter). Do NOT branch the wiki -- every write there is a reviewed
-artifact, and a wiki work branch forces a commit-to-default-then-merge-
-forward dance for every config fix.
+`git -C ../litellm-mcp checkout -b loop-work` the first time, `git -C
+../litellm-mcp checkout loop-work` thereafter). Do NOT branch the wiki --
+every write there is a reviewed artifact, and a wiki work branch forces a
+commit-to-default-then-merge-forward dance for every config fix.
 
 **Drift check, every Setup.**
-`git -C /Users/dennislee/Documents/GitHub/ibm-litellm-mcp merge-base
+`git -C ../litellm-mcp merge-base
 --is-ancestor <default-branch> loop-work`. Non-zero exit means the
 default branch moved since `loop-work` branched (a commit landed
 directly on it, outside `land loop`'s merge flow). PRINT one line naming
@@ -212,6 +207,14 @@ the Invariants line until the first ADR that needs to assume a prior
 one's guarantee still holds creates that section (per this wiki's own
 artifact-placement rule 1: don't pre-build speculatively).
 
+**Rubric-coverage check.** One stated line: `Rubric coverage: complete` /
+`Rubric coverage: gap -- <this section's requirement not yet checked by
+verifier.md's GATE-A mode>`. Compares this section's requirements
+(ponytail + the referenced ADR methodology) against what
+`agents/verifier.md`'s GATE-A mode actually checks, flagging drift if
+this section grew a requirement the checklist doesn't enforce yet.
+Non-blocking to the ADR's own verdict.
+
 PRINT the record's title and verdict always. Reject -> status
 `Rejected`, append findings verbatim under `## Gate A Findings`, keep it
 registered, STOP. Revise -> revise once. Pass -> proceed.
@@ -291,6 +294,15 @@ Options and Consequences, checks whether the diff leaves a named site
 uncovered. Non-blocking; on `gap found`, the TICK files a new REQ
 immediately (Open, Notes citing both ADR and this REQ), same tick, no
 extra gate. PRINT the new REQ's number and description.
+
+**Rubric-coverage check.** One stated line: `Rubric coverage: complete` /
+`Rubric coverage: gap -- <this section's requirement not yet checked by
+verifier.md's GATE-C mode>`. Compares this section's requirements
+(ponytail, `make test`/`lint`/`check-pins`, `check scaffold`'s table,
+idempotency, README-doc rule) against what `agents/verifier.md`'s GATE-C
+mode actually checks, flagging drift if this section grew a requirement
+the checklist doesn't enforce yet. Non-blocking to the diff's own
+verdict.
 
 **Duplication check.** One stated line: `Duplication: none found` /
 `Duplication: repeats <location> -- <reason a shared version wasn't

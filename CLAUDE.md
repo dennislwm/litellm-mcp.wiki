@@ -13,7 +13,7 @@ callable over the Model Context Protocol, built on the official
 
 Background: [Model Context Protocol Python SDK](https://github.com/dennislwm/playradar/wiki/PythonSdkMcp)
 
-Sibling repo this wiki depends on: [ibm-litellm-mcp](https://github.com/dennislwm/ibm-litellm-mcp) (the pipeline code).
+Sibling repo this wiki depends on: [litellm-mcp](https://github.com/dennislwm/litellm-mcp) (the pipeline code).
 
 [litellm-blip]: https://github.com/dennislwm/playradar/wiki/Litellm
 [mcp-sdk-blip]: https://github.com/dennislwm/playradar/wiki/PythonSdkMcp
@@ -105,7 +105,7 @@ Before writing anything to the wiki, place it at the first rung that fits:
 
 When `/wiki` is invoked without a recognized command, respond with:
 
-> This is the **ibm-litellm-mcp** wiki -- requirements, decisions, and test triage for an MCP server exposing LiteLLM's gateway to MCP clients.
+> This is the **litellm-mcp** wiki -- requirements, decisions, and test triage for an MCP server exposing LiteLLM's gateway to MCP clients.
 >
 > Commands: `triage` | `add req` | `add test` | `create scaffold` | `check scaffold` | `check loop` | `create loop` | `land loop` | `sync wiki`
 
@@ -159,9 +159,9 @@ Output: a short grouped report. No file edits.
 
 ### `create scaffold`
 
-Scaffolds the sibling implementation folder (`../ibm-litellm-mcp`, code not wiki).
+Scaffolds the sibling implementation folder (`../litellm-mcp`, code not wiki).
 
-1. Verify no existing implementation: check `../ibm-litellm-mcp` doesn't
+1. Verify no existing implementation: check `../litellm-mcp` doesn't
    already exist. If it does, stop and report.
 2. Resolve GitHub owner from this wiki repo's own `git remote -v`.
 3. Create the minimum layout: `app/`, `tests/`, `Pipfile`, `.gitignore`,
@@ -173,7 +173,7 @@ Scaffolds the sibling implementation folder (`../ibm-litellm-mcp`, code not wiki
 
 ### `check scaffold`
 
-Read-only scaffold audit of `../ibm-litellm-mcp`. Report without editing:
+Read-only scaffold audit of `../litellm-mcp`. Report without editing:
 
 | Check | What to surface |
 |---|---|
@@ -183,8 +183,9 @@ Read-only scaffold audit of `../ibm-litellm-mcp`. Report without editing:
 | Makefile targets | Any CLI entry point (`__main__` block) in `app/` without a corresponding `Makefile` target; any target listed in the runner's own `help`-style output without a corresponding README mention (a target that exists but was never documented) |
 | Dependency pins | Every package in the project's dependency manifest (`Pipfile`, `package.json`, etc.) is version-pinned (`==x.y.z` or a bounded range); a bare `"*"` (or unbounded equivalent) is a gap -- an unconstrained package can silently resolve to a breaking new major/pre-release version on a fresh `install`, with no code change to point to. Give it a `Makefile`/task-runner target (e.g. `make check-pins`) per this file's Design consultations note, not a raw command. This also becomes part of GATE C automatically once the target exists, since GATE C already names `check scaffold` as one of its components. |
 | README structure | 5-point check, only when `README.md` was touched: (1) a Workflow overview near the top, tied to the actual Makefile/task-runner entry point, showing order and why, not a duplicate of the runner's own `help`-style command list; (2) one-time infra/ops setup split from day-to-day usage, pushed to the end (e.g. a "Maintainer setup" section); (3) citation/ADR/REQ links live as a small subnote under the heading, never in the heading text itself; (4) a step whose prose chains 2+ sequential actions/consequences is broken into a sub-list, not a run-on sentence; (5) a prerequisite is a one-clause `Requires: [link]` using a native anchor link, not a separate table. This is also part of GATE C, so future decision-record implementations touching `README.md` get it automatically. |
+| Checklist coverage | Whether this checklist itself still covers every top-level subsystem in `../litellm-mcp` -- flag any new top-level directory or artifact type that appeared since this checklist was last exercised and isn't captured by any row above |
 
-Output: a short report. No file edits in `../ibm-litellm-mcp`.
+Output: a short report. No file edits in `../litellm-mcp`.
 
 ### check loop
 
@@ -193,7 +194,11 @@ Read-only audit of an autonomous-loop setup for this project. Given
 `loop-scaffold` agent in Audit mode:
 
 > Agent(subagent_type: `loop-scaffold`, prompt: "Audit the loop at
-> `[wiki folder]/.claude/loop.md` against `[repo folder]`.")
+> `[wiki folder]/.claude/loop.md` against `[repo folder]`. Include a
+> meta-audit of the checklist itself: whether every section of `loop.md`
+> (Setup, Discover, GATE A/B/C, Cadence, Boundaries) was actually covered
+> by a checklist row, and whether `loop.md` has grown a mechanism since
+> the checklist was last exercised that no row captures.")
 
 That agent's own Audit mode owns the full checklist and the post-run
 prompt-audit step. No file edits either way.
@@ -206,7 +211,7 @@ default branch and pushes. Human-triggered -- the loop never calls this, and
 
 **Refuse to start if the loop may still be running.** Two free signals, either
 one is enough to stop:
-- the wiki or `../ibm-litellm-mcp` has an unclean working tree
+- the wiki or `../litellm-mcp` has an unclean working tree
 - `.claude/loop-state.json` was modified more recently than the wake cadence
   (`find <wiki>/.claude/loop-state.json -mmin -<cadence in minutes>`; macOS
   `find` rejects `-newermt` with a relative offset, ISO 8601 only)
@@ -214,7 +219,7 @@ one is enough to stop:
 A shared checkout with two agents in it produces branch switches mid-command.
 Do not build a lockfile for this -- these two checks cost one command each.
 
-1. `git -C ../ibm-litellm-mcp merge --ff-only <work-branch>`
+1. `git -C ../litellm-mcp merge --ff-only <work-branch>`
 
    `--ff-only` IS the check. It fails rather than inventing a merge commit
    nobody reviewed. A diverged history is a human decision -- stop and report,
@@ -234,11 +239,19 @@ Do not build a lockfile for this -- these two checks cost one command each.
 
 3. Push the default branch.
 
-   If the push output mentions bypassing a rule (e.g. GitHub's
-   `remote: Bypassed rule violations for refs/heads/main`), record that in the
-   report. It means a protection rule -- usually a pull-request requirement --
-   was skipped because the pushing account may bypass it. Not an error; the
-   push is human-authorized. It is worth seeing because it is silent otherwise.
+   `settings.json` denies `git push` outright for both repos, in every path
+   form -- unlike the merge/test steps above, this is not narrowable to a
+   safe subset, so push is never run by the agent. Print the exact command
+   (`git -C ../litellm-mcp push origin <default-branch>`) and stop; the
+   human runs it themselves, same reasoning as `git init` never being run by
+   `create scaffold`.
+
+   If the human reports the push output mentions bypassing a rule (e.g.
+   GitHub's `remote: Bypassed rule violations for refs/heads/main`), record
+   that in the report. It means a protection rule -- usually a pull-request
+   requirement -- was skipped because the pushing account may bypass it. Not
+   an error; the push is human-authorized. It is worth seeing because it is
+   silent otherwise.
 
 4. Assert clean, do not tidy:
    - working tree clean in both repos

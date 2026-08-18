@@ -43,6 +43,9 @@ LiteLLM project surveyed exposes capabilities as tools only, never
 | `Deferred.md` | Detailed specs for deferred requirements; "Add when:" triggers |
 | `Implementation.md` | Stage contracts, CLI reference, data formats between stages |
 | `Home.md` | Project overview and navigation |
+| `EvidenceLog.md` | GATE-D/E-approved entries documenting how agentic AI (agents, gates, verdict trails) was used to deliver this project |
+| `Rubric.md` | Evaluation areas the written application is graded against |
+| `WrittenApplication.md` | Assembled written application, drawn from `EvidenceLog.md` by `editor`; human-approved at GATE F |
 
 ---
 

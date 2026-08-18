@@ -219,11 +219,19 @@ PRINT the record's title and verdict always. Reject -> status
 `Rejected`, append findings verbatim under `## Gate A Findings`, keep it
 registered, STOP. Revise -> revise once. Pass -> proceed.
 
-Whichever way this cycle closes -- Pass, explicit Reject, or the revise
-cap exhausted without either (the record stays `Proposed`, unresolved) --
-dispatch Writer + GATE D + GATE E (see below) with the full verdict
-trail. This runs alongside, not instead of, proceeding to GATE B on
-Pass.
+On explicit Reject, or the revise cap exhausted without either (the
+record stays `Proposed`, unresolved): dispatch Writer + GATE D + GATE E
+(see below) with the full verdict trail now -- there is no GATE B to
+follow in either case.
+
+On Pass: proceed to GATE B first. Dispatch Writer + GATE D + GATE E only
+once GATE B actually closes with a human answer (Accept, Edit's re-run
+verdict, Defer, Reject, or Hold), carrying that decision into the
+verdict trail alongside GATE A's. "No answer" is not a closure -- it
+means GATE B is still pending, so wait, do not dispatch. Do not dispatch
+Writer + GATE D + GATE E in parallel with GATE B -- the evidence entry
+should describe the full cycle including how a human resolved it, not
+just the automated half.
 
 ## 4. GATE B (human)
 

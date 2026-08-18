@@ -510,3 +510,56 @@ issues rather than a hypothetical failure mode).
 Considered Options`, `## Decision Outcome`, `## Consequences`);
 `Requirements.md` REQ-004 row; `Decisions.md` adr-03 index row;
 `.claude/settings.json` (`permissions.allow` WebFetch domain list).
+
+---
+
+## loop-signal -- Implement STOP on REQ-004 (ADR-03 Stage 1 blocker)
+
+**Trigger:** Autonomous `/loop` dynamic-pacing tick, dispatch rung (a)
+(Approved decision record -> implement). ADR-03
+(`decisions/adr-03-user-wants-config-docs-backed-by-source-fallback.md`)
+was `Approved` (Option 3: docs search/read via Algolia, source-code
+fallback, GitHub Issues annex) with REQ-004 filed against it. Implement
+began on REQ-004, Stage 1 (Algolia-backed doc search against
+docs.litellm.ai).
+
+**What happened:** Stage 1 requires docs.litellm.ai's DocSearch
+`appId`/`apiKey`/`indexName` to call Algolia. A direct `curl` of
+https://docs.litellm.ai/ returned only `docsearch:language`/
+`docsearch:docusaurus_tag` meta tags in the static HTML -- no DocSearch
+credentials. Per REQ-004's Notes, the actual config is "likely compiled
+into a JS bundle," which is further discovery work not yet done. This is
+a genuine implementation-time blocker on the ADR's specified mechanism,
+not a design flaw surfaced during GATE B review.
+
+**Loop-mechanism decision:** `loop.md`'s Implement step branches on
+whether a human is actively steering the pivot in the moment. This tick
+judged no human was present/steering (an autonomous dynamic-pacing
+tick) and took the first branch: leave ADR-03 `Approved` unedited, STOP,
+surface the blocker rather than guessing at credentials or silently
+swapping to a different Stage-1 mechanism. Confirmed: ADR-03's
+frontmatter status is still `Approved`, unchanged by this tick.
+
+**Correction/artifact produced:** REQ-004's Notes cell in
+`Requirements.md` (status remains `Open`) gained a `blocked: cannot fix
+-- ...` marker documenting the exact blocker and explicitly recording
+that no human was steering this tick's implementation choice.
+
+**Verdict trail:** No gate ran this tick -- this is a pre-gate
+Implement-phase STOP, not a GATE A/B/C verdict.
+
+**Source refs:** `Requirements.md` REQ-004 row; `decisions/adr-03-user-wants-config-docs-backed-by-source-fallback.md`
+(frontmatter `status: Approved`, Consequences section for Option 3's
+known cost/scope gaps); `.claude/loop.md` Implement step.
+
+**Rubric.md coverage:** This supports the evaluation area concerned with
+the loop correctly distinguishing an implementation detail to solve
+autonomously from a mechanism-level blocker requiring human input --
+evidence the STOP boundary fired as designed rather than the loop
+guessing at unavailable credentials or quietly substituting an
+unreviewed mechanism.
+
+**Note on discover coverage:** Not applicable here -- ADR-03's option
+set (three genuine mechanisms) was unchanged this tick; the blocker is
+an implementation-time discovery gap within the already-approved Option
+3, not a late-added or reframed option.

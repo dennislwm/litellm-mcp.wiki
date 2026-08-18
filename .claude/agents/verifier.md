@@ -91,6 +91,18 @@ Grade the diff against:
 - **Duplication**: state `Duplication: none found` / `Duplication:
   repeats <location> -- <reason>`. Grep the whole codebase, not just the
   diff's files. Non-blocking.
+- **Simplicity**: state `Simplicity: N/A` / `Simplicity: <0-3> --
+  <evidence>`, scoring only whether this diff introduced a material
+  design boundary (a new public interface, a new persistent-state shape,
+  a new cross-module dependency) without comparing it against a credible
+  alternative. `0` = boundary added with no alternative considered
+  anywhere in the ADR or diff; `2`-`3` = the ADR's Considered Options
+  already covers it, or the diff is too small to introduce one (most
+  diffs land here -- use `N/A` when nothing boundary-shaped changed).
+  Non-blocking. This is the one gap ponytail's own ladder and this
+  section's other checks don't already cover (SRP/reuse/dead-flexibility
+  is ponytail; single-knowledge-ownership is Duplication above); do not
+  re-score what those already grade.
 
 No Invariants section yet -- skip that line here too, same reasoning as
 GATE A mode.

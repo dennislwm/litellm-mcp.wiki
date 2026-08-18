@@ -309,6 +309,14 @@ verdict.
 used>`. Non-blocking. Grep the whole codebase, not just the diff's own
 files.
 
+**Simplicity check.** One stated line: `Simplicity: N/A` / `Simplicity:
+<0-3> -- <evidence>`. Scores only whether this diff added a material
+design boundary (new public interface, new persistent-state shape, new
+cross-module dependency) without a credible alternative recorded anywhere
+in the ADR or diff -- the one gap left after ponytail (SRP/reuse/dead
+flexibility) and the Duplication check above (single knowledge
+ownership) already grade this diff. Non-blocking. Most diffs are `N/A`.
+
 ## 7. Fix a defect (reached only from dispatch b)
 
 DECISION TEST first: if a second plausible approach can be named, STOP

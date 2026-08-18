@@ -1,5 +1,5 @@
 ---
-status: Approved
+status: Accepted
 date: 2026-08-18
 deciders: dennislwm
 ---
@@ -169,3 +169,12 @@ clean.
 
 **Disposition:** Two GATE A rounds, revise-once budget used. Round 2
 passed. Status advances to GATE B.
+
+## Gate C Findings
+
+GATE C round 1 (Revise) on REQ-002's implementation (`call_litellm`)
+found a blocking `make lint` E501 on both new function signatures'
+shared parameter line. Round 2 (Pass) confirmed the mechanics-only fix
+(line-wrapping) and re-verified `make test`/`make check-pins` clean. See
+`Requirements.md`'s REQ-002 row and `litellm-mcp@loop-work` commits
+`b04489b`, `fb8f78a`. Status advances to Accepted.

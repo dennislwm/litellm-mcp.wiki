@@ -139,9 +139,16 @@ with no check for specific authorization scopes or user roles -- any
 authenticated caller can invoke this endpoint. This is evidence toward
 open question (a): a per-tenant virtual key (not the shared master key)
 is sufficient for at least this specific proxy call. This does not
-generalize to every LiteLLM admin endpoint (e.g. `/global/spend/reset`
-was noted in ADR-01's evidence as master-key-only) -- it is evidence for
-this one endpoint only, not a resolution of the standing question.
+generalize to every LiteLLM admin endpoint -- it is evidence for this
+one endpoint only, not a resolution of the standing question.
+
+**Correction, made post-Accepted (found while GATE A-reviewing ADR-04):**
+this paragraph previously claimed "`/global/spend/reset` was noted in
+ADR-01's evidence as master-key-only." ADR-01 contains no such claim --
+verified by re-reading it in full. Struck rather than re-cited, since no
+verified source for this specific endpoint's auth requirement has been
+found; the paragraph's actual point (guardrails evidence doesn't
+generalize) stands without it.
 
 ## Gate A Findings
 

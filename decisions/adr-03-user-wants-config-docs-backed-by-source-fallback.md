@@ -52,10 +52,24 @@ gateway state.
   `search_table` ("more efficient than read_sections for pages with
   hundreds of table rows -- returns matching rows as structured JSON"),
   `recommend`.
-- docs.litellm.ai's homepage HTML contains `docsearch` markers (confirmed
-  via `curl | grep -io docsearch`) -- the site runs Algolia DocSearch,
-  exposing a real full-text search backend a `search_config_docs` tool
-  could call, mirroring the AWS precedent's `search_documentation`.
+- **Correction, made post-Approval:** docs.litellm.ai's homepage HTML
+  `docsearch:*` meta tags are leftover Docusaurus theme markers, not
+  evidence of an Algolia backend -- confirmed by fetching the site's
+  actual compiled JS bundle
+  (`https://docs.litellm.ai/assets/js/main.54dde158.js`, 2.1MB): zero
+  occurrences of `"algolia"`. The real search widget is
+  `@inkeep/cxkit-docusaurus`, configured with a public client `apiKey`
+  (`e66ce7c6493b2ab9cdf6183df9843cf56c71bf2dad26a97d`) found in the same
+  bundle's `SearchBar`/`ChatButton` config objects -- no `appId`/
+  `indexName` exist anywhere in the bundle because Algolia isn't in use.
+  This corrects the original claim (below, struck for record) that
+  blocked REQ-004's Stage 1: the blocker was chasing credentials for a
+  search backend the site doesn't run.
+- ~~docs.litellm.ai's homepage HTML contains `docsearch` markers
+  (confirmed via `curl | grep -io docsearch`) -- the site runs Algolia
+  DocSearch, exposing a real full-text search backend a
+  `search_config_docs` tool could call, mirroring the AWS precedent's
+  `search_documentation`.~~ (Superseded by the correction above.)
 - GitHub issues confirm real, recurring divergence between LiteLLM's
   documented/schema'd config behavior and actual runtime behavior --
   a class of failure neither docs nor source-code lookup alone can
@@ -84,7 +98,8 @@ gateway state.
 
 1. Mirror `aws-documentation-mcp-server`'s shape 1:1 against
    docs.litellm.ai (`search_config_docs`, `read_config_doc_section`,
-   `search_config_table`) using Algolia DocSearch for search and
+   `search_config_table`) using the site's actual search backend
+   (Inkeep, not Algolia -- see corrected Decision Driver above) and
    HTML-to-markdown fetch for read, with no code-fallback path.
 2. A narrow structured-lookup tool against the two canonical repo files
    only (`lookup_config_field(name)` reads `ConfigGeneralSettings` in
@@ -92,7 +107,7 @@ gateway state.
    for Admin UI settings), skipping the docs site entirely.
 3. Three-stage: docs.litellm.ai search/read first, code fallback
    second, GitHub Issues annex third (`search_config` tries
-   Algolia-backed doc search + read; on no/low-confidence match, falls
+   Inkeep-backed doc search + read; on no/low-confidence match, falls
    back to reading the named canonical source file(s) per config
    sub-tree; independent of which of the first two stages answered,
    best-effort queries GitHub's Search API for open issues in
@@ -124,7 +139,7 @@ GitHub Issues annex).** GATE B Accept, human-decided 2026-08-18.
 ## Consequences
 
 **If Option 1 (docs-only, mirrors AWS precedent):** Reuses a real search
-backend (Algolia) instead of scraping; consistent with a comparable
+backend (Inkeep) instead of scraping; consistent with a comparable
 shipping doc server. Fails the brief's hard requirement: a field absent
 or stale on the docs site returns nothing, with no fallback to ground
 truth.

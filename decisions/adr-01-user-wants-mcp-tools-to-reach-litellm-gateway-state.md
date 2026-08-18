@@ -1,5 +1,5 @@
 ---
-status: Approved
+status: Accepted
 date: 2026-08-17
 deciders: dennislwm
 ---
@@ -148,3 +148,13 @@ fixed -- no new problems found.
 **Disposition:** Five GATE A rounds total, each one independently
 re-fetching every cited source page rather than trusting the prior
 round's citations. Round 5 passed. Status advances to GATE B.
+
+## Gate C Findings
+
+GATE C round 1 (Revise) on REQ-001's implementation (`get_spend_logs`)
+found an unnecessary direct `httpx` dependency duplicating `mcp`'s own
+transitive `httpx2`, and a pre-existing README structure gap surfaced
+by the diff touching that file. Round 2 (Pass) confirmed both fixed and
+re-verified the full rubric from scratch. See `Requirements.md`'s
+REQ-001 row and `litellm-mcp@loop-work` commits `9c68e04`, `08eff9e`.
+Status advances to Accepted.

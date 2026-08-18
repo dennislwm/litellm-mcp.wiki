@@ -156,3 +156,92 @@ line).
 caught and corrected across four independent verification rounds). Also
 Area 1 (deliverable/work product -- the ADR itself) and Area 4 (use of
 methods/best practices).
+
+---
+
+## GATE C -- deliverable -- REQ-001 (`get_spend_logs`, ADR-01)
+
+**Trigger:** GATE C cycle closed Pass on REQ-001's implementation
+(`litellm-mcp@loop-work` `9c68e04` -> `08eff9e`), which followed ADR-01's
+GATE A cycle closing Pass on round 5 and GATE B accepting Option 2
+(2026-08-18, per ADR-01 frontmatter/Decision Outcome). `Requirements.md`'s
+REQ-001 row moved to `Done`.
+
+**Agents involved:** ADR author/editor and GATE A verifier (source-grounding
+checker, re-fetched every cited LiteLLM docs page independently each
+round rather than inheriting trust from the prior round) for the ADR-01
+cycle; the implementer and GATE C reviewer for the REQ-001 build.
+
+**Pre-hoc expected tradeoffs (ADR-01 `## Consequences`, Option 2 --
+chosen):** "Full access to every proxy-exposed admin/guardrail feature via
+its documented REST surface. Requires the user to already have a LiteLLM
+Proxy instance deployed and reachable... this does not necessarily
+require a new HTTP client dependency -- the `litellm` SDK itself can call
+the proxy, so the dependency delta versus Option 1 may be smaller than
+'embed vs. add a new package' suggests; confirming the exact `Pipfile`
+delta is implementation work, not something this ADR can settle without
+picking an option first. Makes the auth question (master key vs. virtual
+key) immediately load-bearing, since every call needs a credential."
+
+**Full verdict trail:**
+
+- **ADR-01 GATE A, Rounds 1-4 -- Revise (x4).** See the standing
+  `## GATE A -- delivery-approach -- ADR-01` entry above for the four
+  caught citation-fabrication rounds (the fabricated `user_keys` quote,
+  the misattributed `extra_body` tab, the invented `custom_callback`
+  wording, and the Round 4 transcription slip plus Driver 2
+  paraphrase-as-verbatim) -- not restated here to avoid duplicating that
+  entry.
+- **Round 5 -- Pass, human-directed.** Driver 3 re-cited with the full
+  actual sentence ("These are selected examples. LiteLLM Proxy is
+  OpenAI-Compatible, it works with any project that calls OpenAI...").
+  Driver 2 re-cited against the actual page heading ("Proxy-only hooks
+  (only work with LiteLLM Proxy):" followed by the hook list, not a
+  fabricated single sentence). GATE A independently re-verified all five
+  Decision Drivers from scratch this round, not only the two just fixed
+  -- no new problems found. ADR-01 status advanced to `Approved` (GATE B).
+- **GATE C, Round 1 -- Revise.** Implementation of REQ-001's first tool
+  (`get_spend_logs`, commit `9c68e04`) added a direct `httpx==0.28.1` pin
+  in `Pipfile` alongside `mcp = {version = "==2.0.0", extras = ["cli"]}`,
+  duplicating an equivalent HTTP client (`httpx2`) `mcp` already installs
+  transitively -- a real dependency-duplication defect, not a citation
+  error. GATE C also surfaced a pre-existing README structure gap on the
+  same diff (no Workflow-overview-near-top / Maintainer-setup-at-end
+  split).
+- **GATE C, Round 2 -- Pass.** Commit `08eff9e` dropped the direct
+  `httpx` pin from `Pipfile`, switched `app/server.py`'s import and call
+  site from `httpx` to `httpx2` (the transitive dependency `mcp==2.0.0`
+  already provides), and restructured `README.md` into a `## Workflow`
+  section near the top plus a `## Maintainer setup` section at the end.
+  GATE C re-verified the full rubric from scratch and confirmed both
+  fixes. ADR-01 status advanced to `Accepted`; REQ-001 moved to `Done`.
+
+**Correction made:**
+
+- `decisions/adr-01-user-wants-mcp-tools-to-reach-litellm-gateway-state.md`:
+  Rounds 1-4 corrections already recorded in the standing GATE A entry
+  above; `## Gate A Findings` and `## Gate C Findings` sections added
+  recording the full trail including this cycle's Round 5/GATE C material.
+- `litellm-mcp@loop-work` `08eff9e`: removed the redundant `httpx` pin
+  from `Pipfile` and `Pipfile.lock`, changed `app/server.py`'s `import
+  httpx` / `httpx.get(...)` to `import httpx2` / `httpx2.get(...)`, and
+  restructured `README.md` per the wiki's README-structure check.
+
+**Rubric area supported:** Primarily area 5 (discussion of risks or
+ethical concerns, and how they were addressed) -- four distinct
+AI-citation failure modes, detailed in the standing GATE A entry, were
+each independently caught by GATE A's from-scratch re-verification before
+the ADR reached Approved, none shipped. Also supports area 1 (deliverables
+that support the solution -- REQ-001's working tool) and area 4 (use of
+methods/best practices -- the ponytail-rung-5 dependency-reuse fix and
+README-structure check GATE C applied).
+
+**Source refs:**
+
+- `decisions/adr-01-user-wants-mcp-tools-to-reach-litellm-gateway-state.md`
+  (`## Gate A Findings`, `## Gate C Findings`, `## Consequences`)
+- `Requirements.md` REQ-001 row
+- `litellm-mcp@loop-work` commits `9c68e04`, `08eff9e`
+- `EvidenceLog.md` standing entry `## GATE A -- delivery-approach --
+  ADR-01 (User wants MCP tools to reach LiteLLM gateway state)` (line 74)
+  for Rounds 1-4 detail

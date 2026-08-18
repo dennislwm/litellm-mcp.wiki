@@ -20,6 +20,7 @@
       "Bash(make -C ../litellm-mcp setup*)",
       "Bash(make -C ../litellm-mcp install*)",
       "Bash(make -C ../litellm-mcp status*)",
+      "Bash(pipenv run *)",
       "Bash(git status *)",
       "Bash(git log *)",
       "Bash(git diff *)",

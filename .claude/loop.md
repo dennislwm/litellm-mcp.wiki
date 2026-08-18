@@ -101,13 +101,15 @@ consumes the tick.
 
 ## 0. Dispatch (exactly one, in order)
 
-a. Any `Approved` decision record in `decisions/` -> implement it,
-   lowest number first; else any `Rejected` decision record carrying
-   `loop: take` in its Notes (and not also marked `blocked:`) -> re-run
-   GATE A on it, lowest number first. Fresh "revise once" budget,
-   independent of prior GATE A history. If this fresh run also lands on
-   Reject, append `blocked: <reason>` immediately so dispatch never
-   re-selects it.
+a. Any `Approved` decision record in `decisions/` whose filed REQ is not
+   marked `blocked:` -> implement it, lowest number first; else any
+   `Rejected` decision record carrying `loop: take` in its Notes (and
+   not also marked `blocked:`) -> re-run GATE A on it, lowest number
+   first. Fresh "revise once" budget, independent of prior GATE A
+   history. If this fresh run also lands on Reject, append
+   `blocked: <reason>` immediately so dispatch never re-selects it.
+   Implement (step 5) marking a REQ `blocked:` on STOP is the same
+   `blocked:` this rung must skip -- see step 5's STOP branch.
 b. Else any Open LOOP-SURFACED requirement in `Requirements.md` (an
    ADR-derived REQ, or a confirmed defect recorded as a REQ) -> fix it,
    LAZIEST first (fewest lines and files, not oldest), skipping anything
@@ -266,7 +268,10 @@ On `loop-work`. Implement the REQ GATE B's Accept branch filed.
 
 If the Approved mechanism turns out not to work once implementation
 starts: no human present/steering -> leave the ADR `Approved`, STOP,
-surface the blocker, let a human decide later. A human IS actively
+surface the blocker, let a human decide later -- mark the REQ
+`blocked: cannot fix -- <reason>` in its Notes, same marker and same
+reason step 7 uses, so dispatch rung (a) skips it on future ticks
+instead of re-discovering the identical blocker. A human IS actively
 directing the pivot -> edit the ADR with the new mechanism, then run a
 FRESH, EXPLICIT GATE B round on the pivoted mechanism before treating it
 as settled.

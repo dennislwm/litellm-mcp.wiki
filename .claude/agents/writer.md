@@ -46,6 +46,12 @@ Dispatched once per closed cycle or STOP:
   section (the pre-hoc expected tradeoffs per option), not only the
   verdict trail -- this is the source `editor` draws the introduction's
   "expected benefit/cost and risk/reward" framing from.
+- If the record's option set changed after discover's original candidate
+  (a genuine mechanism added, dropped, or reframed mid-cycle), name what
+  discover's candidate actually contained and what was missing from it --
+  a gap in discover's own coverage is signal, not noise, same as a caught
+  fabrication above. Don't let the final entry read as if the eventual
+  full option set was there from the start.
 
 ## Grounding
 

@@ -4,6 +4,8 @@ date: 2026-08-18
 deciders: dennislwm
 ---
 
+Gate A: Pass (2026-08-19)
+
 # User wants LiteLLM Proxy write/destructive calls distinguished from read-only calls before an MCP client can invoke them through call_litellm
 
 ## Context and Problem Statement

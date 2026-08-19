@@ -219,7 +219,8 @@ Non-blocking to the ADR's own verdict.
 
 PRINT the record's title and verdict always. Reject -> status
 `Rejected`, append findings verbatim under `## Gate A Findings`, keep it
-registered, STOP. Revise -> revise once. Pass -> proceed.
+registered, STOP. Revise -> revise once. Pass -> append a `Gate A:
+Pass (<date>)` line, then proceed to GATE B.
 
 On explicit Reject, or the revise cap exhausted without either (the
 record stays `Proposed`, unresolved): dispatch Writer + GATE D + GATE E

@@ -366,6 +366,22 @@ Reject -> drop the entry, no revise. Revise -> one shot; a second Revise
 escalates straight to GATE E instead of looping. Pass -> proceed to
 GATE E.
 
+**Outer loop, defined.** GATE D's citable record is this session's
+own history -- every tool call, subagent dispatch, and reported
+result in the current conversation, from Setup through the present
+tick -- not a prior session's transcript, not an assumption carried
+from general knowledge. This record is signal, not noise excluded for
+lack of a file: GATE D may cite a verdict already reported this
+session directly, without a durable file backing it, as long as the
+entry says so plainly (e.g. "per GATE C's own report this session").
+
+**Outer-loop-scope check.** One stated line, same shape as GATE A/C's
+other coverage checks: `Outer-loop scope: complete` / `Outer-loop
+scope: narrow -- <a legitimate source this scope excluded>`.
+Non-blocking to the entry's own verdict; a persistent `narrow` finding
+across entries means the definition above needs widening, not that
+GATE D should keep excluding it.
+
 GATE E (human): print the entry in full. Accept -> append it to
 `EvidenceLog.md` (create the file now if it doesn't exist -- first-use
 trigger). Revise -> back to writer once with the human's stated feedback.

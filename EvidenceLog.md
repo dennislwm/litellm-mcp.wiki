@@ -653,3 +653,142 @@ autonomously.
 set is unchanged this tick; this is an implementation-time verification
 gap within the already-Approved Option 3, not a late-added or reframed
 option.
+
+---
+
+## GATE A -- delivery-approach -- ADR-03 revision cycle (Stage 1 mechanism, post-Approval, unblocking REQ-004)
+
+**Trigger:** Human directed a revision of the already-`Approved` ADR-03,
+using GATE B's existing "Edit -> apply changes, re-run GATE A" branch
+rather than a new Discover/Propose cycle -- correctly scoped as a record
+revision of an already-approved decision, not new discovery. This entry
+covers the resulting GATE A cycle that closed Pass and unblocked
+REQ-004, following the two prior `loop-signal` STOP entries above that
+documented the Inkeep credential blocker being found (commit history:
+Algolia->Inkeep misattribution fixed in `8858beb`; Inkeep
+client-key-vs-server-credential gap documented in the STOP entries).
+
+**Agents involved:** human operator (directed the revision, chose the
+Edit branch over a new cycle); ADR author/editor (drafted each
+revision); GATE A verifier (dispatched against the record, independently
+re-verifying cited artifacts rather than trusting the prior draft's
+summary).
+
+**Mid-cycle process change, exercised immediately:** in this same
+session, `.claude/loop.md`'s GATE A step (`## 3. GATE A`) was tightened
+with a new check, quoted verbatim: "A first-order claim states what a
+cited artifact IS (a key exists, a file contains X). A second-order
+claim states what that artifact MEANS -- that it
+'unblocks'/'resolves'/'enables' whatever it's cited for. Any section of
+the record... making a second-order claim must verify it against the
+artifact's own documented contract before Pass -- a first-order claim
+being accurate does not make the second-order claim built on it true.
+This check re-fires on any post-Approval correction to the record too: a
+correction is new evidence, not a rewording exempt from GATE A." This
+was not a theoretical addition -- it was exercised for real against the
+first Stage 1 replacement drafted after it was written.
+
+**Verdict trail, stated at the granularity the ADR text itself
+supports:** ADR-03 carries no `## Gate A Findings` section (unlike
+ADR-01/ADR-02), and its text contains exactly one explicit "GATE A
+verdict: Revise." line. Two Stage 1 revisions happened this cycle
+(per ADR-03 `## Consequences`, verbatim: "Stage 1 mechanism revised
+twice, post-Approval, GATE A re-run each time"), and the file records
+one explicit Revise and a final Pass:
+
+- **Revise (explicitly recorded).** The first proposed replacement --
+  fetch and locally search `https://docs.litellm.ai/llms-full.txt`,
+  cited as "a static, unauthenticated full-text dump" and "confirmed
+  keyless" -- was checked under the new second-order-claims rule: the
+  file's existence and keyless-ness (first-order claims) were true, but
+  the second-order claim built on them, that it is a usable Stage 1
+  answer source, was not independently verified before being asserted.
+  Independent re-fetch of the file directly (not a summarized fetch)
+  found ~50,000 words, not the originally claimed ~100,000+, and zero
+  occurrences of
+  `database_url`/`store_model_in_db`/`max_parallel_requests`/
+  `health_check_interval` -- the exact fields ADR-03's own *original*,
+  pre-session Decision Drivers cite from `ConfigGeneralSettings`. Per
+  the ADR (`## Decision Drivers`, verbatim): "The file is
+  release-notes/guide content, not the config reference page." Recorded
+  verdict: "GATE A verdict: Revise."
+- **Getting to Pass.** The record was reworked to its final Stage 1: a
+  direct fetch of one already-cited, already-verified page,
+  `docs.litellm.ai/docs/proxy/config_settings` -- independently
+  re-verified via `WebFetch` this session to carry exact table rows for
+  `database_url`, `store_model_in_db`, `max_parallel_requests`, and
+  `health_check_interval`, and to cover all four config.yaml sub-trees
+  (`litellm_settings`, `general_settings`, `router_settings`,
+  `environment_variables`), not just `general_settings`. As part of
+  reaching that final state, the `## Consequences` section's stale
+  description of the by-then-superseded `llms-full.txt` mechanism was
+  also brought in line with the updated Considered Options/Decision
+  Drivers, with `llms-full.txt` reframed to explicit past tense as the
+  rejected intermediate step -- this consistency fix is real but is not
+  recorded in the ADR text as its own separately labeled GATE A round;
+  it is folded into getting the record to Pass, not a distinct verdicted
+  round.
+- **Pass.** `Gate A: Pass (2026-08-19)` appended directly below ADR-03's
+  frontmatter -- the first ADR in this wiki to carry this marker under
+  the newly tightened rule.
+
+**Outcome (as of GATE A close, updated to current state):** Per GATE
+B's Edit rule (Pass -> Approved), ADR-03 stayed `status: Approved`
+(already its status; the Edit branch does not change status again on
+Pass). At GATE A close, `Requirements.md` REQ-004 was updated from
+`blocked: cannot fix -- ...` to describe the final Stage 1 mechanism and
+cite `GATE A: Pass (2026-08-19)`. Requirements.md's current state shows
+REQ-004 has since moved further, to `Done`: the `search_config` tool was
+implemented and passed GATE C (Revise -- missing ponytail marker on
+Stage 2's regex scrape -- then Pass, commits `741b07c`/`22b1550`, per
+the REQ-004 row's own Notes cell). That implementation outcome belongs
+to a separate GATE C `deliverable` entry, not this one, which is scoped
+to the GATE A revision-and-regate cycle.
+
+**Pattern across ADR-03's full history -- separate corrections to
+Stage 1, each caught before shipping, none silently absorbed:** (1)
+Algolia->Inkeep misattribution (site runs Inkeep, not Algolia; fixed
+`8858beb`); (2) Inkeep client-widget key mistaken for a server-callable
+search credential (documented in the two prior `loop-signal` STOP
+entries -- Inkeep's server search API requires its own dashboard-issued
+`INKEEP_API_KEY`/`INKEEP_ORGANIZATION_ID`/`INKEEP_INTEGRATION_ID`, not
+authorized by the scraped client key); (3) `llms-full.txt` cited as a
+keyless replacement but found, on independent re-fetch, not to contain
+the needed config-reference content at all (the recorded Revise verdict
+above). Each was caught by GATE A or independent verification, not by
+an implementation failing downstream -- the final mechanism (direct
+fetch of one already-cited, already-verified reference page) is also
+the simplest of the candidates considered across this whole history:
+one fetch, one known target, no relevance-scoring or credential-auth
+problem to own.
+
+**Discover-coverage note:** Not a late-added or reframed *option* --
+ADR-03's three-option Considered Options set (docs-only, source-only,
+three-stage) is unchanged since GATE B's original Accept. This cycle
+revised only Option 3's internal Stage 1 *mechanism*, which is a
+sub-detail of an already-chosen option, not a new candidate competing
+against the original set.
+
+**Rubric area supported:** Area 5 (risk/ethics) -- primary. A process
+control (the second-order-claims check) was tightened mid-session and
+was immediately exercised against real content, catching a genuine
+error rather than remaining a theoretical improvement never exercised.
+Also supports Area 4 (use of methods/best practices -- ponytail reuse of
+the existing GATE B Edit branch instead of spinning up a redundant
+Discover cycle for a record revision) and Area 1 (deliverable -- REQ-004
+unblocked with a verified, simpler mechanism than any prior candidate,
+subsequently carried through to `Done` at GATE C).
+
+**Source refs:**
+`decisions/adr-03-user-wants-config-docs-backed-by-source-fallback.md`
+(`Gate A: Pass (2026-08-19)` marker below frontmatter; `## Decision
+Drivers` "Replacement mechanism found, confirmed keyless -- then revised
+again after GATE A caught a second-order-claim gap" bullet, containing
+the sole "GATE A verdict: Revise." line; `## Consequences` "Stage 1
+mechanism revised twice, post-Approval, GATE A re-run each time"
+paragraph); `.claude/loop.md` `## 3. GATE A` "Second-order claims"
+paragraph; `Requirements.md` REQ-004 row (current `Done` status, commits
+`741b07c`/`22b1550`); the two prior `## loop-signal -- Implement STOP on
+REQ-004 (ADR-03 Stage 1 blocker)` entries in this log (first and second
+occurrence); commit `8858beb`; commit `2ed3050` ("ADR-03 Stage 1
+revised... REQ-004/005/006 updated").

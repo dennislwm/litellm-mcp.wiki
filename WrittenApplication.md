@@ -1,95 +1,63 @@
 # Written Application
 
-## Table of Contents
-
-1. [Introduction](#1-introduction)
-2. [Our Methodology and Goals](#2-our-methodology-and-goals)
-3. [What Are Some User Pain Points Addressed](#3-what-are-some-user-pain-points-addressed)
-4. [What AI Agent Did Correctly and What AI Agent Did That Failed and Why](#4-what-ai-agent-did-correctly-and-what-ai-agent-did-that-failed-and-why)
-5. [What Are Some Mitigations We Took](#5-what-are-some-mitigations-we-took)
-6. [What Are Some Risks Involved](#6-what-are-some-risks-involved)
-7. [Conclusion](#7-conclusion)
-
 ## 1. Introduction
 
-We document two related pieces of work from a single project: an architecture decision governing how our tools reach an external gateway service, and the operational infrastructure we used to review both that decision and its implementation. Before any specific work is described, the architecture decision's own analysis of consequences set out what we expected.
+Going into this work, we expected a tradeoff. Letting generative and agentic AI draft decision records and their implementations would trade completeness and speed against citation accuracy. It would also trade against risk in how complete our option sets were. A broader, more flexible mechanism would gain reach. The cost would be losing per-case specificity. A design that depended on infrastructure outside our control would gain full capability access. The cost would be requiring that outside infrastructure. A fallback-layered design would gain coverage. The cost would be having no machine-checkable ground truth to check itself against. None of the options we considered closed the authorization question outright. We expected it to stay open across these choices until we picked a credential model.
 
-We compared two structurally different integration approaches. Each carries a distinct benefit-and-cost profile. One approach avoids requiring a separately deployed external service, at the cost of partial feature coverage until we extend certain capabilities to match. The other grants full access to the external service's feature surface, at the cost of requiring that service to already be deployed and reachable.
+The rest of this document works through that tradeoff in practice. We first show how we scored ourselves against the rubric. Next we cover the benefits we actually realized. Then we split what the agent got right from what it got wrong, and why. After that we cover the mitigations we took in response. We then cover the risks that remain standing. We close with which of our opening expectations were met, partially met, or missed.
 
-Both approaches carried an unresolved risk: neither settles how we manage authentication and credentials. Choosing between them was expected to change how urgently that risk needed attention, not remove it. We also expected a reward tied to the cost difference between the approaches in new dependencies required, expected to be smaller than it first appeared. Verifying this required committing to one approach first, then verifying the result.
+## 2. Rubric Acceptance Criteria and How We Scored
 
-What follows covers our methodology and the pain points we addressed. It also covers what worked and failed, the mitigations we took, and the risks that surfaced against these expectations.
+We self-scored each area against the evidence we could cite, not against effort spent. The weakest area is listed first.
 
-## 2. Our Methodology and Goals
+| Area | Acceptance Criterion | Self-Score (1-5) | Why |
+|---|---|---|---|
+| 2. Experience requirements specific to role | Evidence should demonstrate role-appropriate judgment (architecture, review, decision authority) | 2 | Our evidence log documents technical process outcomes (citation catches, dependency fixes) but rarely frames them in terms of role-specific judgment or authority exercised. |
+| 1. Deliverables/work products supporting the solution | A working artifact traceable to a decision record | 4 | Three requirements shipped through the full review cycle to done, each traceable to an accepted or approved decision record. |
+| 3. Inclusion of watsonx and/or Strategic Partner products | Anthropic products satisfy this as Strategic Partner | 4 | Every decision, review, and implementation cycle ran through Claude Code and its subagents, which the rubric counts as satisfying this area. |
+| 4. Use of IBM tools, techniques, methods, best practices | Evidence of a disciplined method applied consistently | 4 | A repeated from-scratch re-verification discipline, a dependency-reuse fix over adding a new package, and a tightened second-order-claims check applied right after being written. |
+| 5. Discussion of risks/ethical concerns and how addressed | Risks named and shown being caught or mitigated, not just asserted | 5 | Four distinct citation-fabrication failures, two discovery-coverage gaps, and two credential-evidence errors each have a documented catch and fix, before anything shipped. |
 
-Our decision record states its goal: settling how our tools reach the state of the external gateway service they depend on. This choice was between two different integration mechanisms, and it determines every downstream dependency and tool implementation. We pursued this goal through a gated review, run through Claude Code's subagent-dispatch mechanism, a named-agent registry.
+## 3. What Are Some Benefits Realized
 
-We drafted the decision record, then passed it through a dedicated verification gate. That gate's only job was source-grounding: verifying every cited claim was present, in the form claimed, on the page it cited. We deliberately designed the gate to re-verify every claim from scratch on each round, rather than carry forward trust from a prior round's corrections. This design choice let later rounds catch problems that earlier rounds missed.
+The clearest benefit is that citation risk was caught before it shipped, and repeatedly. Across one decision record, four separate rounds of review caught real problems. One round caught a fabricated quote. Another caught a misattributed code example. A later round caught invented wording presented as verbatim. A final round caught a paraphrase dressed up as a direct quote. Review corrected each one before the decision advanced. None of the four reached an accepted, implemented state uncorrected.
 
-Once we accepted the decision record, a second, separate gate reviewed the resulting implementation itself, not only its citations. That review re-verified the actual code and dependency changes from scratch on each round, not only the items a prior round flagged.
+We also realized a benefit from treating our own discovery step's blind spots as findings worth recording, not hiding them. Twice, our automated option-generation step under-covered the real option space. Once it missed a generic pass-through mechanism entirely. Once it missed a fallback layer for runtime-divergent configuration. Both gaps closed only because a human asked a question the automated step had not asked. We named that gap directly in the record, instead of presenting the eventual full option set as if it had been there from the start. That honesty is itself a benefit: it keeps the record clear about where judgment, not automation, closed the gap.
 
-A second, distinct goal was keeping our automated review mechanism able to run at all. When part of that mechanism failed outright, we applied root-cause comparison, not the first plausible explanation. We compared the failing components field-by-field against components that already worked correctly in the same environment, until we found the actual point of difference. We found no evidence supporting a broader statement of project goals beyond these.
+A third benefit came from catching a credential-evidence error before we wrote any code. A decision record twice treated a scraped API artifact as proof of a usable server-side search backend, without confirming the backend's documented authorization model first. First it was a mismatched search vendor. Then it was a client-side widget key. Both times, we verified the vendor's actual documentation and caught the gap ahead of implementation. The eventual chosen mechanism ended up simpler than every rejected candidate. It needed one direct fetch of one already-verified page, with no relevance-scoring or credential-authorization problem to own.
 
-## 3. What Are Some User Pain Points Addressed
+Smaller benefits followed the same shape. We caught a duplicate HTTP-client dependency and removed it in favor of one already available transitively. We diagnosed a missing frontmatter field that silently made two subagents undispatchable, and fixed it. We wired that fix back into the generator that produces future subagents, so the same failure class does not recur on a future project. We wrote a tightened verification rule mid-session and exercised it right away against the next claim it applied to. It caught a real error instead of staying a theoretical improvement.
 
-Our reviewed record does not describe pain points from an end user's perspective: no user complaint, survey, or external report is documented. What we do have are problems internal to our own delivery process.
+## 4. What AI Agent Did Correctly
 
-The first was a hard blocker: two components our automated review process depends on failed to invoke at all. Each returned a generic "not found" error with no indication of the missing field. Every review step that needed either component was blocked until we resolved this.
+The review step assigned to check citations consistently re-verified every decision driver from scratch each round. It did not inherit trust from a prior round's citations. This discipline caught the paraphrase-as-verbatim error in one cycle: a claim that had already passed one round of citation review got re-checked anyway, and review found it wanting. The same discipline caught a one-word transcription slip that an earlier correction introduced. A less thorough re-check would have missed that slip.
 
-The second was a standing risk to decision quality. A decision record moving through review carried claims attributed to source pages that, on inspection, did not say what was claimed. Left unaddressed, this is a pain point for anyone who later relies on the record as an accurate account of its cited sources.
+The review step assigned to implementation quality caught a real dependency-duplication defect. A new direct package pin duplicated an equivalent dependency the project already had transitively, and the review step did not treat the implementation as done once tests passed. When an implementation blocker sat genuinely outside what the agent could resolve without human input, the loop stopped and surfaced the blocker. It did not guess at unavailable credentials or quietly substitute an unreviewed mechanism. It did this twice for the same underlying requirement, and never invented a workaround either time. A later implementation added a safety annotation to a tool call using the actual fields the underlying SDK defines. It did not assume a field's shape from its name.
 
-The third surfaced only once we implemented the decision. Our first build of the chosen approach added a direct dependency that duplicated an equivalent client our existing dependency already provides. The same build left a documentation gap in how our setup steps were ordered and separated from day-to-day use.
+## 5. What AI Agent Did That Failed and Why
 
-Left unaddressed, the duplicate dependency is an unnecessary addition to our dependency surface. The documentation gap is also a pain point for anyone onboarding onto the project. Beyond these three, our evidence log does not document a broader set of user-facing pain points.
+The most repeated failure was citation fabrication or overstatement in decision-record drafting. One record needed a fabricated quote removed. It needed a code example reattributed to its correct source tab. It needed invented wording replaced with the page's actual text. It needed a paraphrase that had been presented as a verbatim quote rewritten. That is four distinct instances in one review cycle. The root cause was the same each time: drafting a citation from summary or memory of a page's content, rather than transcribing its actual text. Confidence in the claim outran what the cited source supported.
 
-## 4. What AI Agent Did Correctly and What AI Agent Did That Failed and Why
+A second failure was the discovery step under-covering the real option space, twice. One decision started with only two options, framed as a primitive choice inherited from an earlier decision's precedent. It never considered a broader mechanism at all. Another decision started with a two-stage design that missed a fallback layer entirely. In both cases the root cause was the same: candidate generation anchored to an existing pattern or a narrower framing, instead of searching the option space broadly. The eventually-chosen option entered the record only because a human asked a question the automated step had not.
 
-For the infrastructure failure, we compared the failing files' configuration against already-working files in the same environment. This isolated the actual missing field within one diagnostic pass.
+A third, related failure was treating a first-order fact as proof of a second-order claim, without checking the artifact's own documented contract. Review misidentified a search vendor from static HTML. Then a scraped client-side key got treated as evidence of a usable server-side backend. Then a text dump got cited as containing content that, on direct re-fetch, it did not actually contain. The root cause was the same across all three: confirming that an artifact exists is not the same as confirming what that artifact's existence means. Each case initially skipped the second check.
 
-For the decision record, our verification gate re-verified every claim from scratch on every round, rather than trust earlier corrections. This habit let it catch problems in later rounds that survived earlier rounds undetected. One case involved a claim whose underlying conclusion was directionally correct, but whose specific cited source was still wrong. The same discipline let the decision record eventually clear verification, and the same pattern repeated at the implementation-review gate.
+Two smaller failures rounded out the pattern. The generator produced two subagents without a required frontmatter field, and this made them silently undispatchable, because the generator's own specification omitted that field. The implementation step pinned a direct dependency in a package manifest that duplicated one already available transitively, because it did not check for an existing equivalent before adding a new one.
 
-What failed, and why: our first attempted fix for the infrastructure failure placed suffixed copies of the components into a different registry location. That fix was based on a hypothesis -- a symlink or registry-scope mismatch -- that turned out wrong. It consumed a step and did not fix dispatch. Diagnosing the actual cause required abandoning that hypothesis and comparing configurations directly.
+## 6. What Are Some Mitigations We Took
 
-For the decision record, four full rounds of correction were not enough to reach a final verdict on their own. What Are Some Risks Involved, below, details the specific pattern of caught errors across those rounds. The real cause was structural, not incidental: fixing one round's problem did not guarantee the next round stayed clean. A single round's correct fix does not by itself establish that the whole artifact is clean.
+For the citation-fabrication pattern, the mitigation already in place caught each of the four instances: re-verifying every citation from scratch each review round, instead of inheriting prior-round trust. No new mitigation was needed beyond continuing to apply it consistently. For the second-order-claims pattern, we added a new check to the review step's own instructions. It requires that any claim about what a cited artifact means, not just that it exists, gets verified against that artifact's documented contract before approval. We applied this check right away to the next claim it covered, and it caught a genuine content gap in a text dump that had been cited as sufficient.
 
-## 5. What Are Some Mitigations We Took
+For the discovery-undercoverage pattern, the mitigation each time was human-directed research aimed at the option space the automated step had missed. We disclosed the resulting gap in the record instead of folding it in silently. For the missing-frontmatter defect, we applied the fix to both affected files. We also wired the fix back into the generator that produces future subagents, so the same omission does not recur elsewhere. For the duplicate-dependency defect, we dropped the direct pin. We switched the implementation to the equivalent dependency already available transitively, and restructured the corresponding documentation at the same time. For implementation-time blockers outside what the agent could resolve without human input, the mitigation was to stop and surface the blocker instead of improvising. We applied this consistently across both instances where it came up.
 
-For the infrastructure failure, our immediate mitigation added the missing configuration field to both affected components and committed the fix. The same field was also missing from the specification we use to generate this class of component. We addressed that source directly: we edited the generation instructions to list the missing field first, and edited the generator's audit checklist to verify that field explicitly.
+## 7. What Are Some Risks Involved
 
-We independently verified both corrections afterward by direct comparison against the committed changes, not accepted on the strength of a fix described as done.
+The clearest standing risk: AI-drafted citations fabricate or overstate what a source says if the from-scratch re-verification discipline ever lapses. Four instances in one review cycle show this is not a rare failure mode. A related risk: automated option-generation under-covers the real option space and presents a narrower framing as complete, unless a human separately probes for what got missed. This happened twice, and both times a human question the automated step had not asked itself was what closed the gap.
 
-For the decision record, our mitigation across four inconclusive rounds was procedural. We extended the record's findings section to document each round of correction. We deliberately left its status unresolved, rather than advance it on the strength of several revisions alone. We only advanced it once an additional, human-directed round re-verified every claim from scratch and found none outstanding.
+A security-relevant risk: a scraped credential or artifact gets treated as evidence of a usable capability without confirming its actual authorization model. This happened twice against the same requirement before review caught it. A standing, unresolved risk sits across every decision record reviewed here: the open question of which credential model governs access, a shared administrative key or a scoped per-caller key, and how a calling client authenticates in turn. No decision made here closes that question. It carries forward each time. A tooling-scope risk also surfaced. The allow-list governing which external domains a review can fetch during checking did not cover every domain a citation needed, more than once. That is a process gap rather than a content one, but it still risks the same review discipline everything else here depends on. A residual risk sits in the safety annotation we added to flag destructive tool calls. It is advisory metadata for a calling client, not an enforced restriction. Its protective value depends entirely on whether the client actually honors the hint.
 
-Once we implemented the decision, a comparable mitigation applied to the build itself. Rather than accept a first implementation as complete, our review gate identified a dependency-duplication defect and a documentation-structure gap. It required both corrected, and only then did we re-verify the full set of items and accept the result.
+## 8. Conclusion
 
-## 6. What Are Some Risks Involved
+Our expectation that a fallback-layered, broader-reach design would trade specificity for coverage was met as drafted. The process built to catch citation and scope errors before they shipped worked consistently: review caught every fabrication, every credential-evidence error, and every content gap named above before an implementation depended on it. Our expectation that automated discovery would surface the real option space was only partially met. On two separate decisions, it took a human question, not the automated step itself, to close the option-space gap. The coverage we got was real, but not autonomous. Our expectation that an infrastructure-dependent design would make an authorization question load-bearing was fully met. The question itself stayed unresolved: every decision record reviewed here still carries it forward unanswered.
 
-The dominant risk this work surfaced was source fabrication in AI-assisted drafting. Claims were attributed to a source page that, on inspection, did not support them. This took three forms: invented wording never present on the page, and misattribution to the wrong section of a real page. A paraphrase presented as an exact quote was the third.
-
-This was not a single incident. Across five independent verification rounds, we caught six distinct instances, some surviving one round's correction only to be caught fresh in a later round.
-
-When a final round re-verified every claim from scratch and found none outstanding, we closed this risk out.
-
-A second risk surfaced once we implemented the decision rather than only drafted it. An unnecessary duplicate dependency was added to our dependency surface in the first build. We later caught and removed it in favor of an already-installed equivalent. If left uncaught, it ships a redundant dependency with its own version and maintenance surface for no functional gain.
-
-A third risk remains open rather than resolved. Our chosen integration approach requires the external gateway service to already be deployed and reachable. How we authenticate against it is a separate, unsettled question: a master credential versus a narrower, scoped one. Neither the decision record nor the implementation work settles it.
-
-This risk is no longer hypothetical now that a tool that calls the external service exists. It is a concrete, unresolved condition attached to a shipped capability, not an abstract concern.
-
-A fourth, smaller risk is procedural. Our infrastructure investigation left behind an artifact of its own abandoned hypothesis: untracked copies of the affected components sitting in a separate registry location. These copies no longer serve a purpose and remain in place, per the evidence we reviewed. This is a lower-severity gap in our own hygiene, disclosed here rather than omitted.
-
-## 7. Conclusion
-
-In actual outcome, the benefit we realized matched our architecture decision's original benefit-and-cost comparison more closely than our early review rounds suggested. We resolved the decision: we chose the approach granting full access to the external service's documented feature surface. We delivered a working tool built on it, and directly verified the expected reward, rather than leaving it theoretical.
-
-The actual dependency delta was smaller than the alternative first suggested. In fact, no new dependency was needed once we caught and removed a duplicate in favor of one we already had.
-
-We realized the expected cost as anticipated: our tool depends on the external service already being deployed and reachable, exactly as our pre-work comparison described.
-
-Our actual risk-and-reward balance diverged more from what we expected going in. We expected an architectural risk: an unresolved authentication question that either integration option leaves open. That risk did materialize as expected, now attached to a shipped tool rather than a hypothetical choice.
-
-But it was not the risk that consumed the most review effort. As detailed in What Are Some Risks Involved above, a repeated pattern of source fabrication and a dependency-duplication defect dominated the work instead. Neither was anticipated in our decision record's own analysis of consequences.
-
-The gap between what we expected and what actually happened is therefore this. Our introduction framed risk and reward entirely around the architectural choice between two integration mechanisms and its unresolved authentication question. That framing was correct but incomplete. The expected reward and risk both materialized as described.
-
-What we did not anticipate was a set of process-level risks, and that is what actually dominated our effort. These had nothing to do with which integration approach we chose. They were about whether our drafting and building process caught its own mistakes before they shipped.
+Against the rubric, the clearest score gap sits in the experience-requirements area. Our evidence documents technical outcomes more than role-specific judgment or decision authority. Closing that gap going forward means capturing not just what review caught, but who made the call and on what authority. The risk-and-ethics area is where our expectations and our score line up most closely. That is the area our evidence trail was built to support in the first place.

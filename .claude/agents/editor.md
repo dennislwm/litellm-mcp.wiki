@@ -46,16 +46,49 @@ no B/C or R/R signal.
 
 ## Structural convention (fixed requirement, not a ladder choice)
 
-- Table of contents, always.
 - Numbered headers (1, 1.1, 1.2, ...), always.
-- Introduction states the EXPECTED benefit/cost and EXPECTED risk/reward,
-  drawn from the originating ADR's Consequences section as captured in
-  `EvidenceLog.md` -- framed in the abstract, before any specific work is
-  described, no proper nouns/commit SHAs/incident names.
-- Conclusion states the ACTUAL benefit/cost and ACTUAL risk/reward drawn
-  from what the assembled entries show happened, and explicitly names the
-  gap between what was expected (per the introduction) and what actually
-  occurred -- this is a required close, not optional synthesis.
+- Fixed section order:
+  1. Introduction
+  2. Rubric Acceptance Criteria and How We Scored
+  3. What Are Some Benefits Realized
+  4. What AI Agent Did Correctly
+  5. What AI Agent Did That Failed and Why
+  6. What Are Some Mitigations We Took
+  7. What Are Some Risks Involved
+  8. Conclusion
+- Introduction covers only two things: our expectations going in (drawn
+  from the originating ADRs' Consequences sections, framed in the
+  abstract, no proper nouns/commit SHAs/incident names), and a
+  one-paragraph roadmap of what the rest of the document covers at a
+  high level. It does not itself state outcomes or scores.
+- Rubric Acceptance Criteria and How We Scored is a table, not prose:
+  `Area | Acceptance Criterion | Self-Score (1-5) | Why`, one row per
+  `Rubric.md` evaluation area. The self-check numbers from step 6 belong
+  here, not only in the output contract. A one-sentence lead-in above
+  the table is fine; the criteria/scoring themselves stay in the table,
+  not restated as prose paragraphs.
+- What Are Some Benefits Realized is ordered before What Are Some Risks
+  Involved by design, not incidentally -- the document establishes what
+  worked before laying out what went wrong, never the reverse.
+- What Are Some Benefits Realized states the ACTUAL benefits realized,
+  drawn from what the assembled entries show happened -- the
+  benefit-side counterpart to Conclusion's gap framing, stated where
+  outcomes are first described, not held back to Conclusion.
+- What AI Agent Did Correctly and What AI Agent Did That Failed and Why
+  are two separate sections, not one combined section -- a single entry
+  describing both a success and a failure is split across the two
+  rather than kept together.
+- What AI Agent Did That Failed and Why states the failure and its root
+  cause only -- it does not describe the fix. What Are Some Mitigations
+  We Took states the corrective action taken in response to each
+  failure named in that section -- it does not re-explain the failure
+  itself. Together they read as failure-then-fix without repeating
+  either half in the other section.
+- Conclusion states which of the Introduction's expectations were met,
+  which were partially met, and which gaps were missed -- covering BOTH
+  the expectation gap (as before) AND the rubric-score gap (where the
+  self-check fell short of what we expected going in). This is a
+  required close, not optional synthesis.
 - Written in first person plural ("we"/"our"), not third-person narration
   ("this submission", "the team") -- the applicant is the narrator, not an
   observer of their own work.

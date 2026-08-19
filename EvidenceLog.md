@@ -792,3 +792,40 @@ paragraph; `Requirements.md` REQ-004 row (current `Done` status, commits
 REQ-004 (ADR-03 Stage 1 blocker)` entries in this log (first and second
 occurrence); commit `8858beb`; commit `2ed3050` ("ADR-03 Stage 1
 revised... REQ-004/005/006 updated").
+
+---
+
+## 2026-08-19 -- deliverable -- REQ-006 (ToolAnnotations hints on `call_litellm`, ADR-04 Option 2) closes the ADR-04 auth-boundary pair
+
+**Trigger:** GATE C cycle closed with a single-round Pass on REQ-006.
+REQ-006 was filed by GATE C's own Coverage check while closing REQ-005
+-- per that GATE C run's own report this session, not yet reflected in
+any separate persisted findings section: ADR-04's Decision Outcome
+recommended Option 2 (`ToolAnnotations` hints) as "a cheap complement"
+to Option 1, but nothing tracked it. Per `loop.md`'s Coverage-check
+rule, filed same tick.
+
+**Implementation:** Added
+`annotations=ToolAnnotations(destructive_hint=True, read_only_hint=False,
+open_world_hint=True)` to `call_litellm`'s `@mcp.tool()` decorator, one
+new test (`test_call_litellm_carries_write_annotations`), a docstring
+addition -- committed as `litellm-mcp@loop-work` `d11a7d4`.
+
+**Verdict trail:** GATE C round 1: Pass. Per GATE C's own report this
+session (conversational memory only -- not yet persisted beyond
+`Requirements.md`'s bare Notes cell): ponytail clean, `make test` 11/11,
+`make lint` clean, `make check-pins` clean, check-scaffold clean,
+idempotency N/A, README rule not triggered, field-correctness check
+confirming real SDK fields, Coverage: complete, Duplication: none found,
+Simplicity N/A.
+
+**Closes the loop with REQ-005:** Both options ADR-04's Decision Outcome
+recommended together (Option 1 primary, Option 2 complement) are now
+implemented. Option 3 remains queued in `.claude/loop-inbox.md`.
+
+**Rubric area supported:** Area 4 primary, also Area 1 and Area 5.
+
+**Source refs:**
+`decisions/adr-04-user-wants-write-calls-distinguished-from-reads-in-call-litellm.md`;
+`Requirements.md`; `.claude/loop.md`; `.claude/loop-inbox.md`; commit
+`d11a7d4`.

@@ -7,4 +7,4 @@ Index of Architectural Decision Records. Full records live in `decisions/`.
 | [adr-01](decisions/adr-01-user-wants-mcp-tools-to-reach-litellm-gateway-state.md) | User wants MCP tools to reach LiteLLM gateway state | Accepted |
 | [adr-02](decisions/adr-02-user-wants-litellm-capabilities-reachable-through-one-mcp-tool.md) | User wants LiteLLM capabilities reachable through one MCP tool | Accepted |
 | [adr-03](decisions/adr-03-user-wants-config-docs-backed-by-source-fallback.md) | User wants an MCP capability for finding LiteLLM config.yaml and Admin UI settings, backed by source code when docs don't cover a field | Approved |
-| [adr-04](decisions/adr-04-user-wants-write-calls-distinguished-from-reads-in-call-litellm.md) | User wants LiteLLM Proxy write/destructive calls distinguished from read-only calls before an MCP client can invoke them through call_litellm | Approved |
+| [adr-04](decisions/adr-04-user-wants-write-calls-distinguished-from-reads-in-call-litellm.md) | User wants LiteLLM Proxy write/destructive calls distinguished from read-only calls before an MCP client can invoke them through call_litellm | Accepted |

@@ -204,6 +204,17 @@ paired with a mechanism hardcoded to one instance -- check the trigger
 condition is parameterized, not a hardcoded literal, whenever the title
 claims class-level scope.
 
+**Second-order claims.** A first-order claim states what a cited
+artifact IS (a key exists, a file contains X). A second-order claim
+states what that artifact MEANS -- that it "unblocks"/"resolves"/
+"enables" whatever it's cited for. Any section of the record (Decision
+Drivers, Considered Options, Consequences, Decision Outcome) making a
+second-order claim must verify it against the artifact's own documented
+contract before Pass -- a first-order claim being accurate does not make
+the second-order claim built on it true. This check re-fires on any
+post-Approval correction to the record too: a correction is new
+evidence, not a rewording exempt from GATE A.
+
 No `Implementation.md` Invariants section exists yet in this wiki -- skip
 the Invariants line until the first ADR that needs to assume a prior
 one's guarantee still holds creates that section (per this wiki's own

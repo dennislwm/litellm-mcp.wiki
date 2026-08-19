@@ -3,6 +3,7 @@ status: Approved
 date: 2026-08-18
 deciders: dennislwm
 ---
+Gate A: Pass (2026-08-19)
 
 # User wants an MCP capability for finding LiteLLM config.yaml and Admin UI settings, backed by source code when docs don't cover a field
 
@@ -65,6 +66,53 @@ gateway state.
   This corrects the original claim (below, struck for record) that
   blocked REQ-004's Stage 1: the blocker was chasing credentials for a
   search backend the site doesn't run.
+- **Second correction, made post-Approval:** the Inkeep `apiKey` above
+  was a second-order claim error, not just a first-order one -- the key
+  is a real, correctly-identified client-side widget credential (the
+  first-order claim), but per
+  `https://github.com/BerriAI/litellm-docs/blob/main/docusaurus.config.js`,
+  the search widget only activates when a separate, server-side
+  `INKEEP_API_KEY` env var is set at build time; per
+  `https://github.com/inkeep/quickstart-search-chat-api-graphql`,
+  Inkeep's server-callable search API requires
+  `INKEEP_ORGANIZATION_ID`/`INKEEP_INTEGRATION_ID`/`INKEEP_API_KEY`
+  dashboard-issued credentials with no public/anonymous tier -- the
+  scraped client key does not authorize server-side search calls, and
+  this project has no path to LiteLLM's own server credential. Inkeep-
+  backed search is not viable for Stage 1 at all.
+- **Replacement mechanism found, confirmed keyless -- then revised again
+  after GATE A caught a second-order-claim gap:**
+  `https://docs.litellm.ai/llms-full.txt` was first proposed as Stage
+  1's replacement (a static, unauthenticated full-text dump of the docs
+  site). GATE A's newly-added second-order-claims check required
+  verifying it actually CONTAINS the config-reference content Stage 1
+  needs, not just that it exists and is keyless -- independent re-fetch
+  (`curl`, exact grep, not a summarized fetch) found ~50,000 words, not
+  the originally claimed ~100,000+, and zero occurrences of
+  `database_url`/`store_model_in_db`/`max_parallel_requests`/
+  `health_check_interval` (the exact fields this ADR's own original
+  Decision Drivers cite from `ConfigGeneralSettings`). The file is
+  release-notes/guide content, not the config reference page -- not
+  viable as claimed. GATE A verdict: Revise.
+- **Final mechanism: direct fetch of the known reference page, no
+  search of any kind.** `docs.litellm.ai/docs/proxy/config_settings` --
+  already cited and verified in this ADR's *original* Decision Drivers
+  ("organizes `litellm_settings`, `general_settings`, `router_settings`,
+  and `environment_variables` as reference tables") -- was independently
+  re-verified to contain exact table rows for `database_url`,
+  `store_model_in_db`, `max_parallel_requests`, and
+  `health_check_interval` (quoted verbatim on re-fetch). The
+  config-reference content is not scattered across the site needing
+  full-text search at all -- it lives on one known page. Stage 1 becomes
+  a direct `WebFetch` of that single URL, parsed for the requested
+  field's table row. No search backend, no full-site dump, no
+  credential, and no relevance-scoring problem (the page is small and
+  the field name is matched directly against its own table).
+  `https://github.com/BerriAI/litellm-docs` (separate, MIT-licensed,
+  public repo, confirmed via README and a `docs/` directory listing,
+  fetchable via `raw.githubusercontent.com` or a plain clone, no
+  credential required) remains available as a secondary source if the
+  live page's table format ever changes underneath this mechanism.
 - ~~docs.litellm.ai's homepage HTML contains `docsearch` markers
   (confirmed via `curl | grep -io docsearch`) -- the site runs Algolia
   DocSearch, exposing a real full-text search backend a
@@ -105,14 +153,16 @@ gateway state.
    only (`lookup_config_field(name)` reads `ConfigGeneralSettings` in
    `_types.py` for `general_settings`, and `proxy_setting_endpoints.py`
    for Admin UI settings), skipping the docs site entirely.
-3. Three-stage: docs.litellm.ai search/read first, code fallback
-   second, GitHub Issues annex third (`search_config` tries
-   Inkeep-backed doc search + read; on no/low-confidence match, falls
-   back to reading the named canonical source file(s) per config
-   sub-tree; independent of which of the first two stages answered,
-   best-effort queries GitHub's Search API for open issues in
-   `BerriAI/litellm` mentioning the field name, surfaced as a non-
-   blocking "known issues" annex on the returned answer).
+3. Three-stage: docs.litellm.ai read first, code fallback second,
+   GitHub Issues annex third (`search_config` directly fetches
+   `docs.litellm.ai/docs/proxy/config_settings` -- one known reference
+   page, no search API or full-site dump involved -- and parses the
+   requested field's table row; on no/low-confidence match, falls back
+   to reading the named canonical source file(s) per config sub-tree;
+   independent of which of the first two stages answered, best-effort
+   queries GitHub's Search API for open issues in `BerriAI/litellm`
+   mentioning the field name, surfaced as a non-blocking "known issues"
+   annex on the returned answer).
 
 ## Decision Outcome
 
@@ -172,6 +222,24 @@ by design -- GitHub Search API keyword matching risks both false
 positives (unrelated issues mentioning the field name in passing) and
 false negatives (a relevant issue using different wording); it must never
 gate or delay the primary docs/source answer, only supplement it.
+
+**Stage 1 mechanism revised twice, post-Approval, GATE A re-run each
+time:** the originally chosen Stage 1 (Inkeep-backed search) is not
+viable -- see the second correction under Decision Drivers. A first
+replacement (fetch `docs.litellm.ai/llms-full.txt` and search it
+locally) was itself rejected at GATE A: independent re-fetch found the
+file does not contain the config-reference content Stage 1 needs (see
+Decision Drivers). **Final:** Stage 1 directly fetches one known page,
+`docs.litellm.ai/docs/proxy/config_settings`, and parses the requested
+field's table row -- no search API, no full-site dump, no credential.
+Independently re-verified this page carries reference tables for all
+four config.yaml sub-trees (`litellm_settings`, `general_settings`,
+`router_settings`, `environment_variables`), not just `general_settings`.
+Cost: depends on this one page's table format staying stable --
+`litellm-docs` (the public source repo, see Decision Drivers) is the
+named fallback if it ever changes underneath this mechanism. This is
+strictly simpler than every prior candidate: one fetch, one known
+target, no relevance-scoring problem to own.
 
 **All options:** No JSON Schema exists to validate `config.yaml`
 mechanically -- any option's "valid values" answer is read from

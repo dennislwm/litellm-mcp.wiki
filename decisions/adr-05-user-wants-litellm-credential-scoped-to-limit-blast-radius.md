@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Approved
 date: 2026-08-19
 deciders: dennislwm
 ---
@@ -69,7 +69,15 @@ real gap, not hypothetical.
    `/key/generate` or `/key/update`. Caps financial/throughput damage
    from a compromised or runaway key; does not restrict which
    endpoints the key can call.
-2. `allowed_routes` restriction -- restricts which proxy endpoints a
+2. `allowed_routes` restriction -- a non-empty list on the key acts as
+   an allowlist for everything else (any route not in the list is
+   denied); an empty or unset list is a no-op that allows all routes
+   (confirmed in `litellm/proxy/auth/route_checks.py`'s
+   `is_virtual_key_allowed_to_call_route()` -- `len(...) == 0` returns
+   `True` immediately). Entries support wildcard/prefix patterns (same
+   function's `_route_matches_wildcard_pattern`, documented example
+   `["/chat/completions", "/embeddings", "/keys/*"]` in
+   `key_management_endpoints.py`). Restricts which proxy endpoints a
    key may call at all, independent of the app-side allowlist ADR-04
    already built. Structurally closes the gap ADR-04's own Consequences
    flagged for a scoped-but-still-too-broad key.
@@ -85,12 +93,15 @@ exposure-window duration) and can be combined.
 
 ## Decision Outcome
 
-Pending GATE B. Discover's evidence does not recommend adopting one
-option to the exclusion of the others -- this candidate is scoped
-strictly to surveying the credential-scoping mechanism space, per the
-`RESEARCH:` brief that produced it, not to deciding adoption. All three
-are genuine, LiteLLM-documented mechanisms; the master key is the
-status quo and does not count toward the options minimum.
+**Chosen: Option 2 (`allowed_routes` restriction).** GATE B Accept,
+human-decided 2026-08-19. Discover's evidence did not recommend
+adopting one option to the exclusion of the others -- this candidate
+was scoped strictly to surveying the credential-scoping mechanism
+space, per the `RESEARCH:` brief that produced it. Options 1 and 3
+remain genuine, documented alternatives not adopted in this cycle;
+either could be proposed again independently, as they are not mutually
+exclusive with Option 2. The master key is the status quo and does not
+count toward the options minimum.
 
 ## Consequences
 
@@ -103,10 +114,26 @@ sensitive management routes at all -- a capped key can still call
 **If Option 2 (`allowed_routes`):** The only option that structurally
 prevents a specific dangerous call (e.g. `/key/generate`) regardless of
 budget remaining -- directly closes ADR-04's own named gap for Option
-3. Cost: needs a maintained allowlist of routes this MCP server
-actually needs, which could drift as `call_litellm`'s own reach grows
+3. A non-empty list is required for this protection -- `[]` or unset is
+a confirmed no-op allowing every route, the opposite of deny-by-default;
+this must be populated deliberately, not left at its default. Wildcard
+patterns (e.g. `/keys/*`) are supported, which lowers the maintenance
+cost this option would otherwise carry: routes sharing a prefix can be
+covered by one pattern instead of enumerating every literal path.
+Remaining cost: the allowlist (patterns or literals) still needs
+updating as `call_litellm`'s own reach grows to new route families
 (same maintenance-drift risk ADR-04's Option 1 already accepted for its
-own allowlist).
+own allowlist), and an accidentally-empty list silently grants full
+access rather than failing closed -- provisioning must verify the list
+is actually populated, not merely present. A runtime guard inside
+`call_litellm` (querying `/key/info` before every call to check
+`allowed_routes` isn't empty) was considered and rejected -- it adds a
+network round-trip to every request, has a chicken-and-egg problem
+(`/key/info` itself is subject to `allowed_routes`), and catches
+nothing the provisioning-time check above doesn't already prevent for
+free. Provisioning discipline stays the single point of enforcement
+unless a future fact emerges that multiple paths can update the key
+outside this repo's own tooling.
 
 **If Option 3 (key rotation):** Reduces exposure window of a leaked
 credential; does not reduce what that credential can do while valid.

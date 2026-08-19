@@ -8,42 +8,4 @@
 | REQ-004 | Add an MCP capability for finding LiteLLM config.yaml and Admin UI settings: docs search/read first, source-code fallback second (`ConfigGeneralSettings`/`UISettings`), GitHub Issues annex third (best-effort, non-blocking) | Done | `search_config` tool implemented per ADR-03's accepted option (Option 3), Stage 1 revised twice post-Approval (see ADR-03 Decision Drivers/Consequences) to a direct fetch of `docs.litellm.ai/docs/proxy/config_settings`. GATE C: Revise (missing ponytail marker on Stage 2's regex scrape) then Pass -- see `litellm-mcp@loop-work` 741b07c, 22b1550. |
 | REQ-005 | Gate `call_litellm` to reject non-GET methods against LiteLLM Proxy paths unless explicitly opted in, or split write-capable calls into a separately named tool | Done | `allow_write` opt-in gate implemented per ADR-04's accepted option (Option 1). GATE C: Reject (bundled unrelated local-proxy/Makefile work) then Pass on the isolated diff -- see `litellm-mcp@loop-work` 67eb9a9. |
 | REQ-006 | Add `ToolAnnotations` hints (`destructive_hint=True`, `read_only_hint=False`, `open_world_hint=True`) to `call_litellm`, per ADR-04's Option 2 | Done | `ToolAnnotations` kwarg added to `call_litellm`'s `@mcp.tool()` decorator, non-enforcing per the MCP spec, complements REQ-005's server-side gate. GATE C: Pass -- see `litellm-mcp@loop-work` d11a7d4. |
-
-## REQ-005 Gate C Findings
-
-GATE C round 1: **Reject.** `app/server.py`/`tests/test_server.py`
-(the `allow_write` opt-in gate + `WriteNotAllowedError`, per ADR-04
-Option 1) pass cleanly on their own -- `make test` (4/4), `make lint`,
-`make check-pins` all green, no ponytail issue. Reject is driven
-entirely by unrelated material bundled into the same uncommitted diff
-on `litellm-mcp@loop-work`, none of which traces to ADR-04 or any other
-ADR/REQ:
-
-- A new `local-proxy/` directory (Podman Compose stack: LiteLLM +
-  Postgres + Redis, `config.yaml`, `.env.example`), a full
-  `Makefile`/`make.sh` dispatcher-pattern rewrite, 7 new `proxy-*`
-  Makefile targets, and a `Pipfile` `python_version` bump (`3.11` ->
-  `3.14`) -- none decided via GATE A/B. Adapted from a *different*
-  sibling repo's (`litellm`, not `litellm-mcp`) own `podman-mac/`
-  sandbox config, not from anything this wiki proposed.
-- Idempotency gap: `proxy_up`/`proxy_key_update` in `make.sh` write
-  external persistent state (Podman volumes; a live LiteLLM virtual
-  key's budget/rate-limit config) with no test proving a second run
-  doesn't corrupt or duplicate.
-- check-scaffold Makefile-targets gap: `proxy-init`, `proxy-down`,
-  `proxy-status`, `proxy-logs`, `proxy-key-update`, `proxy-key-status`,
-  `proxy-clean` all appear in `make help` output; only `proxy-up` is
-  mentioned in `README.md`.
-- check-scaffold README-structure gap (`README.md` touched this diff):
-  the new sentence chains two sequential actions (copy
-  `local-proxy/.env.example` to `.env`, then run `make proxy-up`) into
-  one run-on parenthetical instead of a sub-list, and states the
-  Podman prerequisite as prose rather than a `Requires: [link]` clause.
-- Simplicity: 0 -- `local-proxy/` adds a new persistent-state shape and
-  a new cross-module/external dependency (Podman Compose) with no
-  alternative recorded in any ADR or in the diff.
-
-ADR-04 stays `Approved`; REQ-005 stays `Open`. Next attempt should land
-only the `server.py`/`tests/test_server.py` portion, and route the
-local-proxy/Makefile/Python-version work through Discover -> Propose ->
-GATE A/B as its own decision record.
+| REQ-007 | Provision the MCP server's own LiteLLM key with a non-empty, deliberately-populated `allowed_routes` list, per ADR-05's accepted option (Option 2) | Open | `allowed_routes: []`/unset is a confirmed no-op allowing all routes -- provisioning tooling (`make.sh`'s `proxy_key_update()`) must always send a populated list, never omit the field. Options 1/3 not adopted this cycle, remain available independently. |

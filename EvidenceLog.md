@@ -563,3 +563,93 @@ unreviewed mechanism.
 set (three genuine mechanisms) was unchanged this tick; the blocker is
 an implementation-time discovery gap within the already-approved Option
 3, not a late-added or reframed option.
+
+---
+
+## loop-signal -- Implement STOP on REQ-004 (ADR-03 Stage 1 blocker, second occurrence)
+
+**Trigger:** Implement (`loop.md` step 5), on REQ-004 against ADR-03
+(`status: Approved`, Option 3: docs search/read, source-code fallback,
+GitHub Issues annex). Before writing code for Stage 1, verified the
+Inkeep search API's actual contract per this wiki's `CLAUDE.md` rule
+against asserting a cited API's capability from a name or prior claim
+alone.
+
+**What happened:** ADR-03's Decision Drivers cite a public Inkeep client
+`apiKey` scraped from LiteLLM's compiled JS bundle as evidence Stage 1
+has a callable search backend. Verification found Inkeep's documented
+server-callable search surface (the AI API at
+`docs.inkeep.com/cloud/ai-api/chat-completions-api`, or a GraphQL API at
+`api.inkeep.com/graphql`) requires its own `INKEEP_API_KEY`/
+`INKEEP_ORGANIZATION_ID`/`INKEEP_INTEGRATION_ID` provisioned through
+Inkeep's own dashboard -- a server-side credential distinct in kind from
+the public client-side widget key embedded for the Docusaurus SearchBar
+component. No documentation confirms the widget key authorizes
+server-to-server search calls, and this project has no path to LiteLLM's
+own Inkeep server credential -- it belongs to LiteLLM's account, not
+this project's.
+
+**Loop-mechanism decision:** Per `loop.md` step 5's pivot rule, no human
+was actively steering this implementation choice at STOP time, so ADR-03
+stays `Approved` unedited, REQ-004 is marked `blocked: cannot fix --
+<reason>` in `Requirements.md`, and this is surfaced to a human rather
+than improvising a new Stage-1 mechanism.
+
+**Pattern flag:** Second time ADR-03's docs/search assertions needed
+correction after Approval. First: the Algolia/Inkeep misattribution
+fixed in commit `8858beb` ("site runs Inkeep, not Algolia; public apiKey
+found in the compiled bundle. Unblocks REQ-004"). Second (this entry):
+the Inkeep `apiKey` that commit treated as unblocking Stage 1 is a
+client-side widget credential, not a server-callable search credential.
+Both share one root cause -- approving a Decision Driver's search-backend
+claim from a scraped artifact (HTML meta tags, then a bundle-embedded
+API key) without confirming the backend's documented auth model first.
+Worth a process note (e.g. a GATE A/B check requiring any cited
+third-party API's auth model be verified against its own docs before a
+Decision Driver treats a scraped credential as evidence of a usable
+backend), not just a one-off fix to this ADR.
+
+**Correction/artifact produced:** REQ-004's Notes cell in
+`Requirements.md` carries the `blocked: cannot fix -- ...` marker
+documenting Inkeep's actual auth model and that this project has no path
+to LiteLLM's server-side Inkeep credential. ADR-03's frontmatter status
+remains `Approved`, unchanged by this tick.
+
+**Verdict trail:** No gate ran this tick -- this is a pre-gate
+Implement-phase STOP, same category as the prior REQ-004 STOP entry
+above. That prior STOP was a credential-discovery gap (DocSearch creds
+absent from static HTML); this STOP is a distinct, deeper gap -- the
+backend identified as the fix for that first STOP itself turns out not
+to expose the auth model Stage 1 needs.
+
+**GATE D verification note:** all claims independently re-checked
+against `Requirements.md`, ADR-03's file, `loop.md` step 5, commit
+`8858beb`'s message, and the prior REQ-004 entry -- all traced exactly.
+The core external claim (Inkeep's search/chat API requires its own
+server-side key distinct from a Docusaurus widget's public client-side
+key) was independently re-fetched and confirmed against Inkeep's own
+docs. Two non-blocking notes: `docs.inkeep.com` is not yet in
+`.claude/settings.json`'s `WebFetch` allow-list (same gap pattern as the
+`docs.github.com` note in the ADR-03 GATE A entry above); "RAG format"
+is a slightly richer gloss than directly confirmed but does not affect
+the load-bearing claim.
+
+**Source refs:** `Requirements.md` REQ-004 row (`blocked:` marker);
+`decisions/adr-03-user-wants-config-docs-backed-by-source-fallback.md`
+(frontmatter `status: Approved`; `## Decision Drivers` Inkeep `apiKey`
+claim); `.claude/loop.md` step 5 (Implement, pivot rule); commit
+`8858beb`; the prior `## loop-signal -- Implement STOP on REQ-004
+(ADR-03 Stage 1 blocker)` entry above.
+
+**Rubric.md coverage:** Area 5 (risk/ethics) -- a caught-before-shipped
+case where an ADR's own Decision Driver treated a scraped public API key
+as evidence of a usable backend without confirming the backend's actual
+auth model, caught before any code was written. Also supports the area
+concerned with the loop correctly distinguishing an implementation-time
+blocker requiring human input from a detail it can resolve
+autonomously.
+
+**Note on discover coverage:** Not applicable -- ADR-03's three-option
+set is unchanged this tick; this is an implementation-time verification
+gap within the already-Approved Option 3, not a late-added or reframed
+option.

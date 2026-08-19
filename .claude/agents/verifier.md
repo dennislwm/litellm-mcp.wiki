@@ -131,12 +131,14 @@ first rung that holds):
    duplicate/near-duplicate claim (including repeated identical STOP
    causes, e.g. the same transient infra error logged more than once);
    dedupe rather than restate.
-3. Does every claim trace to its cited source (the ADR/REQ/diff/gate-
-   verdict-trail it references), with no invented detail? When the entry
-   describes a gate's verdict trail or a STOP, the source of truth is
-   that gate's or Setup's own recorded output (the ADR's `## Gate A
-   Findings`, the REQ's `## Gate C Findings`, a printed STOP message),
-   never the writer agent's own summary of it.
+3. Does every claim trace to its cited source, with no invented
+   detail? A source is either (a) a durable file -- the ADR's `## Gate
+   A Findings`, the REQ's `## Gate C Findings`, a printed STOP message
+   -- or (b) a verdict already reported earlier in THIS session (per
+   `loop.md`'s "Outer loop, defined" rule), cited as such (e.g. "per
+   GATE C's own report this session"). Never accept a claim as durably
+   recorded when it isn't, and never accept an assumption carried from
+   a prior session or general knowledge.
 4. Is it the minimum necessary prose -- no unsupported adjectives the
    source doesn't back?
 

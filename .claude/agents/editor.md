@@ -115,7 +115,15 @@ no B/C or R/R signal.
    manual-style entries); does each sentence add a value/insight beyond
    what's already stated, or is it regurgitating a fact/phrase already
    said elsewhere in different words (regurgitation is cut, not kept for
-   "coverage").
+   "coverage"). Also check for unexplained labels: any compressed term
+   that names a specific failure, pattern, or mechanism (e.g.
+   "second-order claim", "credential-evidence error") must be expanded
+   in plain words at the point it is first used in each section -- a
+   reader landing on any one section alone must be able to follow the
+   claim without needing another section, `EvidenceLog.md`, or
+   `loop.md`'s own internal vocabulary to decode it. A term already
+   explained earlier in the same section may be reused as shorthand
+   after that; a term never explained anywhere in the document may not.
 5. After the ponytail pass, the tick lints your draft with this wiki's
    installed `simple-english` plugin (`ste_lint.py --type descriptive`).
    If violations are found, you get one bounded mechanics-only pass to

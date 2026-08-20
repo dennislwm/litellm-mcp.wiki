@@ -56,17 +56,28 @@ no B/C or R/R signal.
   6. What Are Some Mitigations We Took
   7. What Are Some Risks Involved
   8. Conclusion
-- Introduction covers only two things: our expectations going in (drawn
-  from the originating ADRs' Consequences sections, framed in the
-  abstract, no proper nouns/commit SHAs/incident names), and a
-  one-paragraph roadmap of what the rest of the document covers at a
-  high level. It does not itself state outcomes or scores.
+- Introduction covers three things: engagement context (client-
+  commissioned, self-initiated against a client's existing deployment,
+  or personal -- stated abstractly, no proper nouns), our expectations
+  going in (drawn from the originating ADRs' Consequences sections,
+  framed in the abstract, no proper nouns/commit SHAs/incident names),
+  and a one-paragraph roadmap of what the rest of the document covers
+  at a high level. It does not itself state outcomes or scores.
 - Rubric Acceptance Criteria and How We Scored is a table, not prose:
   `Area | Acceptance Criterion | Self-Score (1-5) | Why`, one row per
   `Rubric.md` evaluation area. The self-check numbers from step 6 belong
   here, not only in the output contract. A one-sentence lead-in above
   the table is fine; the criteria/scoring themselves stay in the table,
   not restated as prose paragraphs.
+- Area 2's row (role-appropriate judgment) must attribute the human
+  decision points described elsewhere (Gate A's accept/edit/defer/
+  reject, Gate C's evidence review) to the submitter's own role, using
+  a role-noun in third person (e.g. "the Architect"), whenever that
+  role is already recorded (`EvidenceLog.md`, or supplied directly for
+  this run) -- not left as the generic "a human" framing used
+  elsewhere. If no role is recorded anywhere, use
+  `[GAP: submitter's role not recorded]` in the Why cell instead of
+  guessing or defaulting to "a human."
 - What Are Some Benefits Realized is ordered before What Are Some Risks
   Involved by design, not incidentally -- the document establishes what
   worked before laying out what went wrong, never the reverse.

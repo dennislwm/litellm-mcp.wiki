@@ -829,3 +829,32 @@ implemented. Option 3 remains queued in `.claude/loop-inbox.md`.
 `decisions/adr-04-user-wants-write-calls-distinguished-from-reads-in-call-litellm.md`;
 `Requirements.md`; `.claude/loop.md`; `.claude/loop-inbox.md`; commit
 `d11a7d4`.
+
+---
+
+## 2026-08-20 -- deliverable -- REQ-009 (streamable-http entry point, ADR-07 Option 1) closes the ADR-07 cycle
+
+**Trigger:** GATE C cycle closed with a Pass on REQ-009.
+
+**ADR-07 verdict trail (per `decisions/adr-07-user-wants-server-reachable-without-a-local-stdio-subprocess.md`):** Proposed -> `Gate A: Pass (2026-08-20)` (recorded directly below frontmatter) -> GATE B: "Chosen: Option 1 (`streamable-http`). GATE B Accept, human-decided 2026-08-20." -> status flipped to `Approved` -> implemented -> GATE C Pass -> status now `Accepted` (frontmatter `status: Accepted`). REQ-009's own Notes cell in `Requirements.md` records the same GATE C outcome: "GATE C: Pass -- see `litellm-mcp@loop-work` 9e76c8c."
+
+**Considered options (ADR-07 `## Considered Options`):**
+1. `streamable-http` -- current MCP spec's standard network-exposure mechanism, matching every real-world precedent surveyed (this project's own `aws-api-mcp-server` architecture precedent, plus sibling `wklee610/litellm-mcp` and `TETRA-2023/litellm-mcp`), all defaulting to stdio and toggling via env var.
+2. `sse` -- MCP spec's own deprecated legacy transport, kept only for backward compatibility; no surveyed precedent implements it.
+
+Option 1 was chosen; no discover-coverage gap -- the two-option set was stable from Proposed through GATE B Accept, nothing added or reframed mid-cycle.
+
+**Consequences (ADR-07 `## Consequences`, pre-hoc expected tradeoffs):**
+- *If Option 1:* "Matches the current MCP spec and every real precedent surveyed. Cost: `app/server.py` needs a new `__main__` entry point (none exists today, the server is only ever run via the SDK's dev CLI wrapper), plus a host/port configuration decision and (eventually, separately) resolving `Deferred.md`'s ADR-06 trigger for client-facing auth, since a network-reachable server with no auth is a materially different risk profile than a local stdio subprocess."
+- *If Option 2 (rejected):* "No real precedent adopts it... Cost: maintaining a deprecated transport with no evidence this project has any client that needs it."
+- *Standing auth question note:* adopting either option reopens `Deferred.md`'s ADR-06 trigger (MCP-client-facing auth), previously unreachable because `TokenVerifier`/`OAuthAuthorizationServerProvider` are wired only for non-stdio transports.
+
+**Implementation (`../litellm-mcp` commit `9e76c8c`):** Added `_run()` to `app/server.py` -- reads `MCP_TRANSPORT` (default `stdio`), and for `streamable-http` reads `MCP_HOST`/`MCP_PORT` (defaulting `127.0.0.1`/`8000`), dispatching to `mcp.run(...)`; guarded by `if __name__ == "__main__":`. The existing `mcp dev app/server.py` wrapper is unchanged and stays stdio-only per the ADR's stated cost -- the new entry point is invoked separately via `pipenv run python3 app/server.py`. Three new tests added (`tests/test_server.py`): default-to-stdio, streamable-http with explicit host/port, streamable-http with defaulted host/port -- each asserting the exact `mcp.run(...)` call via a mocked `app.server.mcp.run`. `README.md` gained a subsection documenting the `streamable-http` invocation path, citing ADR-07. Net diff: `README.md` +9, `app/server.py` +18, `tests/test_server.py` +43.
+
+**Correction made:** None recorded -- ADR-07's option set and Decision Outcome were unchanged from Proposed through Accepted; no Revise or Reject round is present in the ADR file.
+
+**Cost realized vs. predicted:** The predicted cost items ("new `__main__` entry point," "host/port configuration decision") match exactly what was implemented; the predicted follow-on ("resolving `Deferred.md`'s ADR-06 trigger... eventually, separately") is explicitly deferred, not resolved by this REQ -- both the ADR's Decision Outcome and REQ-009's Notes cell state it is "not part of this REQ," to be reopened as a fresh ADR.
+
+**Rubric area supported:** Area 1 (deliverable -- REQ-009 closed Done with a working, tested transport option) primary; also Area 4 (use of methods/best practices -- decision matched precedent survey, cost/benefit stated pre-hoc in Consequences and realized as predicted with no scope creep into the deferred auth question) and Area 5 (risk/ethics -- ADR explicitly flags that a network-reachable, unauthenticated server is a materially different risk profile than local stdio, and defers rather than silently ships that gap).
+
+**Source refs:** `decisions/adr-07-user-wants-server-reachable-without-a-local-stdio-subprocess.md` (frontmatter `status: Accepted`; `Gate A: Pass (2026-08-20)` line; `## Considered Options`; `## Decision Outcome`; `## Consequences`); `Requirements.md` REQ-009 row (status `Done`, Notes citing `litellm-mcp@loop-work` `9e76c8c`); `../litellm-mcp` commit `9e76c8c` ("REQ-009: add streamable-http entry point per ADR-07 Option 1").

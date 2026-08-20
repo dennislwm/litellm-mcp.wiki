@@ -2,7 +2,7 @@
   "permissions": {
     "allow": [
       "Read(../litellm-mcp/**)",
-      "Read(//Users/dennislwm/.local/share/virtualenvs/litellm-mcp-*/**)",
+      "Read(//Users/*/.local/share/virtualenvs/*/**)",
       "Edit(**)",
       "Edit(.claude/loop-state.json)",
       "Edit(.claude/loop-inbox.md)",
@@ -59,7 +59,8 @@
       "Bash(gh search *)",
       "WebFetch(domain:docs.litellm.ai)",
       "WebFetch(domain:github.com)",
-      "WebFetch(domain:raw.githubusercontent.com)"
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:modelcontextprotocol.io)"
     ],
     "deny": [
       "Bash(git push*)",

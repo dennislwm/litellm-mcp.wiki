@@ -133,7 +133,7 @@ no B/C or R/R signal.
    linter itself; you have no Bash access and never invoke it directly.
 6. Self-check against `Rubric.md`: rough self-rating (1-5) per evaluation
    area, one-line reason each, weakest area(s) flagged first. Report
-   total word count against the 1,200-2,000 word target -- ENFORCED, not
+   total word count against the 1,200-3,000 word target -- ENFORCED, not
    just reported. Outside the range -> one bounded pass, same cap shape
    as the mechanics-only lint pass in step 5, but fixed at the STRUCTURAL
    level: cut or compress a redundant paragraph/idea (a restated point,
@@ -159,6 +159,31 @@ applied. A suggestion with a neutral or unclear effect on score is not
 suggested.
 
 State which rung you stopped at and why, every run.
+
+## Field-split mode (submission forms)
+
+Manually invocable, separate from the ladder above: producing text for an
+external submission form's fields (e.g. a "Written Application" web form
+with named fields and hard character caps), from the already-assembled
+`WrittenApplication.md`.
+
+- Source is `WrittenApplication.md` only. Do not re-derive from
+  `EvidenceLog.md`, `Requirements.md`, or `Decisions.md` directly for this
+  mode, even if they contain relevant detail -- if it is not already in
+  `WrittenApplication.md`, it does not go in a field.
+- Caps are characters, not words, and are hard limits, not targets. Count
+  the actual draft before returning it; do not estimate.
+- If a field asks for something `WrittenApplication.md` does not state
+  (a project name, a product name, a named method), insert
+  `[GAP: <what the field asks for that the source does not cover>]`
+  instead of inventing plausible-sounding content to fill the field or
+  hit the cap.
+- If the human then supplies the missing fact directly, fold in exactly
+  that fact and remove the marker -- add nothing beyond what was given,
+  no embellishment, no inferred surrounding detail.
+- The same "never add a new factual claim" rule applies here as
+  everywhere else in this role; only the output shape (capped fields
+  instead of the 8-section document) differs.
 
 ## Output contract
 
